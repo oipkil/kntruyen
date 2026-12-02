@@ -1,10 +1,59 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import Layout from './components/Layout';
+import { AuthProvider } from './hooks/useAuth';
+import { PublicConfigProvider } from './hooks/usePublicConfig';
+import { ReadingHistoryProvider } from './hooks/useReadingHistory';
+import { ThemeProvider } from './hooks/useTheme';
+import AdminChaptersPage from './pages/admin/AdminChaptersPage';
+import AdminCommentsPage from './pages/admin/AdminCommentsPage';
+import AdminGenresPage from './pages/admin/AdminGenresPage';
+import AdminLayout from './pages/admin/AdminLayout';
+import AdminMonetizationPage from './pages/admin/AdminMonetizationPage';
+import AdminStoriesPage from './pages/admin/AdminStoriesPage';
+import AuthPage from './pages/AuthPage';
+import ChapterReaderPage from './pages/ChapterReaderPage';
+import HomePage from './pages/HomePage';
+import NotFoundPage from './pages/NotFoundPage';
+import SearchPage from './pages/SearchPage';
+import StoryDetailPage from './pages/StoryDetailPage';
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/search" element={<SearchPage />} />
+        <Route path="/stories/:slug" element={<StoryDetailPage />} />
+        <Route path="/login" element={<AuthPage initialMode="login" />} />
+        <Route path="/register" element={<AuthPage initialMode="register" />} />
+        <Route path="/auth" element={<AuthPage initialMode="login" />} />
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="/admin/stories" replace />} />
+          <Route path="stories" element={<AdminStoriesPage />} />
+          <Route path="stories/:storyId/chapters" element={<AdminChaptersPage />} />
+          <Route path="genres" element={<AdminGenresPage />} />
+          <Route path="monetization" element={<AdminMonetizationPage />} />
+          <Route path="comments" element={<AdminCommentsPage />} />
+        </Route>
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route path="/stories/:slug/chapters/:chapterNumber" element={<ChapterReaderPage />} />
+    </Routes>
+  );
+}
+
 export default function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900">
-      <div className="text-center space-y-2">
-        <h1 className="text-3xl font-bold">WedTruyen</h1>
-        <p className="text-slate-600">Khung dự án React + Express đã sẵn sàng.</p>
-      </div>
-    </main>
+    <ThemeProvider>
+      <AuthProvider>
+        <ReadingHistoryProvider>
+          <PublicConfigProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </PublicConfigProvider>
+        </ReadingHistoryProvider>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

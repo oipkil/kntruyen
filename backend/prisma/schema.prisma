@@ -6,3 +6,189 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum StoryStatus {
+  ONGOING
+  COMPLETED
+  HIDDEN
+}
+
+enum BannerPosition {
+  HOME_TOP
+  CHAPTER_END
+}
+
+model User {
+  id               String           @id @default(uuid()) @db.Uuid
+  email            String           @unique @db.VarChar(255)
+  passwordHash     String           @map("password_hash") @db.VarChar(255)
+  displayName      String           @map("display_name") @db.VarChar(100)
+  role             UserRole         @default(USER)
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  readingHistories ReadingHistory[]
+  comments         Comment[]
+
+  @@map("users")
+}
+
+model Genre {
+  id          String       @id @default(uuid()) @db.Uuid
+  name        String       @unique @db.VarChar(100)
+  slug        String       @unique @db.VarChar(120)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+
+  storyGenres StoryGenre[]
+
+  @@map("genres")
+}
+
+model Story {
+  id               String           @id @default(uuid()) @db.Uuid
+  title            String           @db.VarChar(255)
+  slug             String           @unique @db.VarChar(255)
+  altTitle         String?          @map("alt_title") @db.VarChar(255)
+  author           String?          @db.VarChar(255)
+  description      String?          @db.Text
+  coverUrl         String?          @map("cover_url") @db.VarChar(500)
+  searchText       String           @map("search_text") @db.Text
+  status           StoryStatus      @default(ONGOING)
+  isFeatured       Boolean          @default(false) @map("is_featured")
+  totalViews       Int              @default(0) @map("total_views")
+  lastChapterAt    DateTime?        @map("last_chapter_at") @db.Timestamptz
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  storyGenres      StoryGenre[]
+  chapters         Chapter[]
+  readingHistories ReadingHistory[]
+
+  @@index([status, lastChapterAt(sort: Desc)])
+  @@index([status, totalViews(sort: Desc)])
+  @@index([status, isFeatured])
+  @@index([searchText])
+  @@map("stories")
+}
+
+model StoryGenre {
+  storyId String @map("story_id") @db.Uuid
+  genreId String @map("genre_id") @db.Uuid
+
+  story   Story  @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, genreId])
+  @@index([genreId, storyId])
+  @@map("story_genres")
+}
+
+model Chapter {
+  id               String           @id @default(uuid()) @db.Uuid
+  storyId          String           @map("story_id") @db.Uuid
+  chapterNumber    Float            @map("chapter_number")
+  title            String?          @db.VarChar(255)
+  isPublished      Boolean          @default(false) @map("is_published")
+  viewCount        Int              @default(0) @map("view_count")
+  publishedAt      DateTime?        @map("published_at") @db.Timestamptz
+  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  story            Story            @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  pages            ChapterPage[]
+  comments         Comment[]
+  readingHistories ReadingHistory[]
+
+  @@unique([storyId, chapterNumber])
+  @@index([storyId, isPublished, chapterNumber(sort: Desc)])
+  @@map("chapters")
+}
+
+model ChapterPage {
+  id            String   @id @default(uuid()) @db.Uuid
+  chapterId     String   @map("chapter_id") @db.Uuid
+  pageNumber    Int      @map("page_number")
+  imageUrl      String   @map("image_url") @db.VarChar(500)
+  width         Int?
+  height        Int?
+  isLocalUpload Boolean  @default(true) @map("is_local_upload")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  chapter       Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+
+  @@unique([chapterId, pageNumber])
+  @@index([chapterId, pageNumber(sort: Asc)])
+  @@map("chapter_pages")
+}
+
+model ReadingHistory {
+  id             String   @id @default(uuid()) @db.Uuid
+  userId         String   @map("user_id") @db.Uuid
+  storyId        String   @map("story_id") @db.Uuid
+  lastChapterId  String   @map("last_chapter_id") @db.Uuid
+  pageIndex      Int      @default(0) @map("page_index")
+  scrollPercent  Float    @default(0) @map("scroll_percent")
+  readChapterIds Json     @default("[]") @map("read_chapter_ids") @db.JsonB
+  updatedAt      DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story          Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  lastChapter    Chapter  @relation(fields: [lastChapterId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, storyId])
+  @@index([userId, updatedAt(sort: Desc)])
+  @@map("reading_histories")
+}
+
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  chapterId String   @map("chapter_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  content   String   @db.VarChar(500)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([chapterId, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("comments")
+}
+
+model SiteConfig {
+  id                   Int      @id @default(1)
+  vietqrEnabled        Boolean  @default(false) @map("vietqr_enabled")
+  vietqrBankId         String   @default("") @map("vietqr_bank_id") @db.VarChar(50)
+  vietqrAccountNo      String   @default("") @map("vietqr_account_no") @db.VarChar(100)
+  vietqrAccountName    String   @default("") @map("vietqr_account_name") @db.VarChar(150)
+  vietqrDefaultMessage String   @default("Ung ho WedTruyen") @map("vietqr_default_message") @db.VarChar(100)
+  vietqrThankYouText   String   @default("Cảm ơn bạn đã ủng hộ nhóm dịch!") @map("vietqr_thank_you_text") @db.VarChar(255)
+  sponsorEnabled       Boolean  @default(false) @map("sponsor_enabled")
+  sponsorUrls          Json     @default("[]") @map("sponsor_urls") @db.JsonB
+  cooldownMinutes      Int      @default(30) @map("cooldown_minutes")
+  updatedAt            DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@map("site_configs")
+}
+
+model Banner {
+  id        String         @id @default(uuid()) @db.Uuid
+  title     String         @db.VarChar(255)
+  position  BannerPosition
+  imageUrl  String         @map("image_url") @db.VarChar(500)
+  targetUrl String         @map("target_url") @db.VarChar(500)
+  width     Int
+  height    Int
+  sortOrder Int            @default(0) @map("sort_order")
+  isActive  Boolean        @default(true) @map("is_active")
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz
+
+  @@index([position, isActive, sortOrder(sort: Asc)])
+  @@map("banners")
+}

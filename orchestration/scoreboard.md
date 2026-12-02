@@ -4,4 +4,11 @@
 
 | Task | Model | Lần | Điểm | Quyết định | Ghi chú |
 |---|---|---|---|---|---|
-| *(Chưa có dữ liệu)* | | | | | |
+| T01 | Gemini 4 Neon | 1 | 97/100 | Đạt | Backend Foundation, Prisma 10 bảng, `sharp` WebP/slice, 22/22 tests pass |
+| T02 | Gemini 4 Hydrogen | 1 | 96/100 | Đạt | Frontend Foundation, 4 hooks lõi, Layout, 7/7 tests pass |
+| T03 | Gemini 4 Neon | 1 | 97/100 | Đạt | Backend Reader/Auth/History/Comments APIs, 36/36 tests pass |
+| T04 | Gemini 4 Hydrogen | 1 | 94/100 | Đạt | Frontend Reader Experience (Home, Search, Reader Zero-CLS, VietQR, Comments), 15/15 tests pass |
+| T05 | Gemini 4 Neon | 1 | 98/100 | Đạt | Backend Admin APIs (23 endpoints, WebP upload/slice/cleanup), 44/44 tests pass |
+| T06 | Gemini 4 Hydrogen | 1 | 95/100 | Đạt | Frontend Admin CMS (`/admin/*`), 19/19 tests pass |
+| T07 | Gemini 4 Hydrogen | 1 | 97/100 | Đạt | Full Verification (63/63 tests, lint, typecheck, build) & cập nhật `reuse-catalog.md` |
+| T08 | Gemini 4 Carbon | 1 | 98/100 | Đạt (`PASS`) | Final Security & Architecture Audit (`0 CRITICAL`, `3 MEDIUM`, `5 LOW`, khớp 30/30 APIs) |

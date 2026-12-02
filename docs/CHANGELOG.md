@@ -8,3 +8,4 @@
 | 2026-12-02 | 0B-Stack | Chốt stack: `frontend/` (React + Vite + TypeScript + Tailwind CSS) và `backend/` (Express + TypeScript + Prisma + PostgreSQL) | Người dùng chọn stack cho dự án `wedtruyen` | Đã duyệt |
 | 2026-12-02 | G1-Reqs | Hoàn thành Grilling và chốt `docs/01-requirements.md` | Người dùng duyệt Cổng #1 | Đã duyệt |
 | 2026-12-02 | G2-Specs | Hoàn thiện bộ tài liệu chi tiết `docs/02-usecases.md` → `docs/12-api-contract.md` và đồng bộ danh sách thư viện chuẩn trong `docs/00-foundation/` | Đặc tả đầy đủ Use Cases, User Stories, 26 Business Rules, Flows, ERD, State Machines, 20 Exceptions, 36 Test Cases, NFR & API Contract | Đã duyệt |
+| 2026-12-02 | G3-Impl | Hoàn tất triển khai toàn bộ MVP (`T01`–`T08`), cập nhật `docs/00-foundation/reuse-catalog.md`, `63/63` tests pass, Carbon Security Audit `PASS` | Hoàn thành Giai đoạn 3, chờ nghiệm thu Giai đoạn 4 | Chờ nghiệm thu G4 |
