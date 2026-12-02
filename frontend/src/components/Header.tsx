@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  BookOpen,
   LogIn,
   LogOut,
   Menu,
@@ -42,14 +41,16 @@ export default function Header() {
   const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
+    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/90">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3">
         <Link
           to="/"
-          className="flex shrink-0 items-center gap-2 text-lg font-bold text-slate-900 dark:text-white"
+          className="group flex shrink-0 items-center gap-2.5 text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white"
         >
-          <BookOpen className="h-6 w-6 text-indigo-600 dark:text-indigo-400" />
-          <span>WedTruyen</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-sm font-black text-zinc-950 shadow-sm transition-transform group-hover:-rotate-3">
+            W
+          </span>
+          <span className="font-display">WedTruyen</span>
         </Link>
 
         <form onSubmit={handleSearch} className="hidden max-w-md flex-1 md:flex">
@@ -58,14 +59,14 @@ export default function Header() {
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Tìm truyện, tác giả..."
+              placeholder="Tìm truyện, tác giả (hỗ trợ không dấu)..."
               aria-label="Tìm truyện"
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 py-1.5 pr-10 pl-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-full border border-zinc-200 bg-zinc-100/80 py-1.5 pr-10 pl-4 text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-emerald-500 dark:focus:bg-zinc-900"
             />
             <button
               type="submit"
               aria-label="Tìm kiếm"
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-indigo-600 dark:text-slate-400 dark:hover:text-indigo-400"
+              className="absolute inset-y-0 right-0 flex items-center pr-3.5 pl-2 text-zinc-500 hover:text-emerald-600 dark:text-zinc-400 dark:hover:text-emerald-400"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -78,10 +79,10 @@ export default function Header() {
             onClick={cycleTheme}
             aria-label={THEME_LABELS[theme]}
             title={THEME_LABELS[theme]}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
-            <ThemeIcon className="h-4 w-4" />
-            <span className="hidden text-xs sm:inline">
+            <ThemeIcon className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">
               {theme === 'system' ? 'Hệ thống' : theme === 'light' ? 'Sáng' : 'Tối'}
             </span>
           </button>
@@ -92,30 +93,30 @@ export default function Header() {
                 {user.role === 'ADMIN' && (
                   <Link
                     to="/admin"
-                    className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-700 hover:bg-amber-500/20 dark:text-amber-300"
+                    className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-500/25 dark:text-amber-300"
                   >
                     <Shield className="h-3.5 w-3.5" />
                     Quản trị
                   </Link>
                 )}
-                <span className="max-w-32 truncate text-sm font-medium text-slate-700 dark:text-slate-200">
+                <span className="max-w-32 truncate text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                   {user.displayName}
                 </span>
                 <button
                   type="button"
                   onClick={logout}
-                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
                 >
-                  <LogOut className="h-4 w-4" />
+                  <LogOut className="h-3.5 w-3.5" />
                   <span>Đăng xuất</span>
                 </button>
               </>
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-indigo-700"
+                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-emerald-400 active:scale-[0.98]"
               >
-                <LogIn className="h-4 w-4" />
+                <LogIn className="h-3.5 w-3.5" />
                 <span>Đăng nhập</span>
               </Link>
             )}
@@ -125,7 +126,7 @@ export default function Header() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
-            className="inline-flex items-center rounded-lg border border-slate-200 p-1.5 text-slate-700 hover:bg-slate-100 md:hidden dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="inline-flex items-center rounded-full border border-zinc-200 p-1.5 text-zinc-700 hover:bg-zinc-100 md:hidden dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -133,7 +134,7 @@ export default function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="space-y-3 border-t border-slate-200 px-4 py-3 md:hidden dark:border-slate-800">
+        <div className="space-y-3 border-t border-zinc-200 px-4 py-3 md:hidden dark:border-zinc-800">
           <form onSubmit={handleSearch} className="flex gap-2">
             <input
               type="search"
@@ -141,11 +142,11 @@ export default function Header() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tìm truyện, tác giả..."
               aria-label="Tìm truyện trên di động"
-              className="w-full rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-full border border-zinc-200 bg-zinc-100 px-3.5 py-1.5 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
             />
             <button
               type="submit"
-              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white"
+              className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-zinc-950"
             >
               Tìm
             </button>
@@ -154,7 +155,7 @@ export default function Header() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             {isAuthenticated && user ? (
               <>
-                <span className="text-sm font-medium text-slate-700 dark:text-slate-200">
+                <span className="text-sm font-semibold text-zinc-700 dark:text-zinc-200">
                   {user.displayName}
                 </span>
                 <div className="flex items-center gap-2">
@@ -162,7 +163,7 @@ export default function Header() {
                     <Link
                       to="/admin"
                       onClick={() => setMobileOpen(false)}
-                      className="inline-flex items-center gap-1 rounded-lg bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-700 dark:text-amber-300"
+                      className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300"
                     >
                       <Shield className="h-3.5 w-3.5" />
                       Quản trị
@@ -174,9 +175,9 @@ export default function Header() {
                       logout();
                       setMobileOpen(false);
                     }}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm text-slate-700 dark:border-slate-700 dark:text-slate-200"
+                    className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:text-zinc-200"
                   >
-                    <LogOut className="h-4 w-4" />
+                    <LogOut className="h-3.5 w-3.5" />
                     Đăng xuất
                   </button>
                 </div>
@@ -185,9 +186,9 @@ export default function Header() {
               <Link
                 to="/login"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-sm font-medium text-white"
+                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-zinc-950"
               >
-                <LogIn className="h-4 w-4" />
+                <LogIn className="h-3.5 w-3.5" />
                 Đăng nhập
               </Link>
             )}

@@ -1,7 +1,7 @@
 # Orchestration Plan — WedTruyen MVP (Giai đoạn 3)
 
 ## Trạng thái tổng quan
-- **Giai đoạn hiện tại:** Hoàn tất Giai đoạn 3 + T09A/T09B (`10/10` task đạt ≥ 94/100, `0 CRITICAL`, `0 MEDIUM`) — Sẵn sàng **Giai đoạn 4 (Người dùng nghiệm thu)**
+- **Giai đoạn hiện tại:** Hoàn tất Giai đoạn 4 — Người dùng đã nghiệm thu và chấp nhận bản MVP (`2026-12-02`)
 - **Điều phối viên:** Gemini 4 Neon (chỉ lập kế hoạch, giao task card, review diff, chạy kiểm chứng và chấm điểm — không tự code ứng dụng)
 - **Cổng duyệt #2:** Đã duyệt (`2026-12-02`)
 

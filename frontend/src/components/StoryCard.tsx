@@ -22,10 +22,10 @@ export default function StoryCard({ story }: StoryCardProps) {
   const latestChapter = story.latestChapters[0];
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900">
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-500/40">
       <Link
         to={`/stories/${story.slug}`}
-        className="relative block aspect-[3/4] w-full overflow-hidden bg-slate-200 dark:bg-slate-800"
+        className="relative block aspect-[3/4] w-full overflow-hidden bg-zinc-200 dark:bg-zinc-800"
       >
         {story.coverUrl && !imgError ? (
           <img
@@ -34,47 +34,51 @@ export default function StoryCard({ story }: StoryCardProps) {
             loading="lazy"
             decoding="async"
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-400 dark:text-slate-600">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-zinc-400 dark:text-zinc-600">
             <BookOpen className="h-8 w-8" />
             <span className="text-xs">Chưa có bìa</span>
           </div>
         )}
 
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+
         <div className="absolute top-2 left-2 flex flex-wrap gap-1">
           {story.isFeatured && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-rose-600/90 px-1.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1 rounded-md bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow-xs">
               <Flame className="h-3 w-3" />
               Hot
             </span>
           )}
           <span
-            className={`rounded-md px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm ${
-              story.status === 'COMPLETED' ? 'bg-emerald-600/90' : 'bg-indigo-600/90'
+            className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase backdrop-blur-sm ${
+              story.status === 'COMPLETED'
+                ? 'bg-emerald-500 text-zinc-950'
+                : 'bg-zinc-950/75 text-white'
             }`}
           >
             {story.status === 'COMPLETED' ? 'Hoàn thành' : 'Đang ra'}
           </span>
         </div>
 
-        <div className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-md bg-slate-950/75 px-1.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
-          <Eye className="h-3 w-3" />
+        <div className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-medium text-zinc-100 backdrop-blur-sm">
+          <Eye className="h-3 w-3 text-emerald-400" />
           <span>{formatViews(story.totalViews)}</span>
         </div>
       </Link>
 
-      <div className="flex flex-1 flex-col justify-between gap-2 p-3">
+      <div className="flex flex-1 flex-col justify-between gap-2.5 p-3">
         <div className="space-y-1">
           <Link
             to={`/stories/${story.slug}`}
-            className="line-clamp-2 text-sm font-semibold text-slate-900 transition group-hover:text-indigo-600 dark:text-slate-100 dark:group-hover:text-indigo-400"
+            className="line-clamp-2 font-display text-sm leading-snug font-bold text-zinc-900 transition group-hover:text-emerald-600 dark:text-zinc-100 dark:group-hover:text-emerald-400"
           >
             {story.title}
           </Link>
           {story.genres.length > 0 && (
-            <p className="line-clamp-1 text-xs text-slate-500 dark:text-slate-400">
+            <p className="line-clamp-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
               {story.genres
                 .slice(0, 2)
                 .map((g) => g.name)
@@ -86,13 +90,15 @@ export default function StoryCard({ story }: StoryCardProps) {
         {latestChapter ? (
           <Link
             to={`/stories/${story.slug}/chapters/${latestChapter.chapterNumber}`}
-            className="inline-flex items-center justify-between rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700 transition hover:bg-indigo-50 hover:text-indigo-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-indigo-950/60 dark:hover:text-indigo-300"
+            className="inline-flex items-center justify-between rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
           >
             <span>Chương {latestChapter.chapterNumber}</span>
-            <span className="text-[11px] text-slate-400 dark:text-slate-500">Mới nhất</span>
+            <span className="text-[10px] font-bold text-emerald-600 uppercase dark:text-emerald-400">
+              Mới
+            </span>
           </Link>
         ) : (
-          <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+          <span className="rounded-lg border border-zinc-200/60 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500">
             Đang cập nhật
           </span>
         )}

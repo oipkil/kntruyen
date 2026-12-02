@@ -355,9 +355,30 @@ export default function ChapterReaderPage() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
-              Chương {chapter.chapterNumber}
-            </span>
+            {storyChapters.length > 0 ? (
+              <select
+                aria-label="Chọn chương nhanh"
+                value={chapter.chapterNumber}
+                onChange={(e) => {
+                  const num = Number(e.target.value);
+                  if (Number.isFinite(num)) {
+                    navigate(`/stories/${chapter.story.slug}/chapters/${num}`);
+                  }
+                }}
+                className="max-w-44 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 focus:border-indigo-500 focus:outline-none dark:border-indigo-800 dark:bg-indigo-950/60 dark:text-indigo-300"
+              >
+                {storyChapters.map((ch) => (
+                  <option key={ch.id} value={ch.chapterNumber}>
+                    Chương {ch.chapterNumber}
+                    {ch.title ? `: ${ch.title}` : ''}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <span className="rounded-lg bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">
+                Chương {chapter.chapterNumber}
+              </span>
+            )}
             <button
               type="button"
               onClick={cycleTheme}
