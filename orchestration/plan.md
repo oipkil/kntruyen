@@ -19,5 +19,5 @@
 | **T08** | Final Security & Architecture Audit (JWT, RBAC, `sharp`/Path Traversal, XSS, Zero-CLS, Cooldown, Transactions) | `gemini-4-carbon-high` | 4 | T07 | Chỉ đọc + `orchestration/handoff/T08.md` | `DONE (98/100 — PASS)` |
 | **T09A** | Polish Frontend Admin (`[M-01]` clearable optional fields khi sửa truyện, `[M-02]` `&sortByName=false` khi upload hàng đợi) & Tests | `gemini-4-hydrogen-medium` | 5 | T08 | `frontend/`, `orchestration/handoff/T09A.md` | `DONE (98/100)` |
 | **T09B** | Polish Backend Security (`[M-03]` `trust proxy` + `req.ip` chống spoof `X-Forwarded-For` + FIFO cap `50_000` cho `viewDedupCache`) & Tests | `gemini-4-neon-medium` | 5 | T08 | `backend/`, `orchestration/handoff/T09B.md` | `DONE (98/100)` |
-| **T10** | V2 Backend: Bookmarks, `story_daily_views`, Ranking APIs (docs/13) | `claude-sonnet-5-5-medium` | 6 | T09 | `backend/`, `orchestration/handoff/T10.md` | `IN_PROGRESS` |
-| **T11** | V2 Frontend: Tủ truyện, nút Theo dõi, Xếp hạng (docs/13) | `claude-sonnet-5-5-medium` | 6 | T09 | `frontend/`, `orchestration/handoff/T11.md` | `IN_PROGRESS` |
+| **T10** | V2 Backend: Bookmarks, `story_daily_views`, Ranking APIs (docs/13) | `gemini-4-neon-medium` | 6 | T09 | `backend/`, `orchestration/handoff/T10.md` | `DONE (98/100)` |
+| **T11** | V2 Frontend: Tủ truyện, nút Theo dõi, Xếp hạng (docs/13) | `gemini-4-hydrogen-medium` | 6 | T09 | `frontend/`, `orchestration/handoff/T11.md` | `DONE (98/100)` |

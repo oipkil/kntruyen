@@ -192,3 +192,24 @@ export interface SiteConfigDto {
   sponsorUrls: string[];
   cooldownMinutes: number;
 }
+
+export interface BookmarkStoryRef {
+  title: string;
+  slug: string;
+  coverUrl: string | null;
+  lastChapterAt?: string | null;
+  latestChapters?: StorySummaryDto['latestChapters'];
+}
+
+export interface BookmarkDto {
+  storyId: string;
+  createdAt: string;
+  hasNewChapter?: boolean;
+  story: BookmarkStoryRef;
+}
+
+export type RankingPeriod = 'day' | 'week' | 'month';
+
+export interface RankedStoryDto extends StorySummaryDto {
+  rankViews: number;
+}

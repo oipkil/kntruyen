@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, Eye, Heart, ListOrdered, Play, User } from 'lucide-react';
+import BookmarkButton from '../components/BookmarkButton';
 import DonateModal from '../components/DonateModal';
 import { formatViews } from '../components/StoryCard';
 import { usePublicConfig } from '../hooks/usePublicConfig';
@@ -230,6 +231,11 @@ export default function StoryDetailPage() {
                   )}
                 </>
               )}
+
+              <BookmarkButton
+                storyId={story.id}
+                story={{ title: story.title, slug: story.slug, coverUrl: story.coverUrl }}
+              />
 
               {config.vietqr.enabled && (
                 <button

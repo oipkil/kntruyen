@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { prisma as defaultPrisma } from '../lib/prisma.js';
 import { normalizeVietnamese } from '../lib/text.js';
+import { getVietnamDay } from './rankingService.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import type {
   BannerDto,
@@ -412,19 +413,30 @@ export function createPublicService(deps?: PublicServiceDeps) {
 
       let viewCount = chapter.viewCount;
       if (!options.isPreload && shouldCountView(chapter.id, options.viewerKey)) {
-        await db.$transaction([
-          db.chapter.update({
-            where: { id: chapter.id },
-            data: { viewCount: { increment: 1 } },
-          }),
-          db.story.update({
-            where: { id: story.id },
-            data: { totalViews: { increment: 1 } },
-          }),
-        ]);
-        viewCount += 1;
+        try {
+          const today = getVietnamDay(now());
+          // BR-030: daily views are upserted in the same transaction as the counters.
+          await db.$transaction([
+            db.chapter.update({
+              where: { id: chapter.id },
+              data: { viewCount: { increment: 1 } },
+            }),
+            db.story.update({
+              where: { id: story.id },
+              data: { totalViews: { increment: 1 } },
+            }),
+            db.storyDailyView.upsert({
+              where: { storyId_day: { storyId: story.id, day: today } },
+              create: { storyId: story.id, day: today, views: 1 },
+              update: { views: { increment: 1 } },
+            }),
+          ]);
+          viewCount += 1;
+        } catch (err) {
+          // EX-023: counting failures must never block reading the chapter.
+          console.error('[view-count] failed to record chapter view', err);
+        }
       }
-
       return {
         id: chapter.id,
         story: {

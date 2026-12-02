@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import PromoBannerSlot from '../components/PromoBannerSlot';
+import TopRankingSection from '../components/TopRankingSection';
 import StoryCard from '../components/StoryCard';
 import { usePublicConfig } from '../hooks/usePublicConfig';
 import { useReadingHistory } from '../hooks/useReadingHistory';
@@ -194,6 +195,8 @@ export default function HomePage() {
       )}
 
       <PromoBannerSlot banners={config.banners.homeTop} position="HOME_TOP" />
+
+      <TopRankingSection />
 
       {error ? (
         <section

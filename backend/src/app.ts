@@ -7,6 +7,8 @@ import { getUploadRoot } from './lib/imageProcessor.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { createAdminRouter } from './routes/adminRoutes.js';
 import { createAuthRouter } from './routes/authRoutes.js';
+import { createBookmarkRouter } from './routes/bookmarkRoutes.js';
+import { createRankingRouter } from './routes/rankingRoutes.js';
 import { createCommentRouter } from './routes/commentRoutes.js';
 import { createHistoryRouter } from './routes/historyRoutes.js';
 import { createPublicRouter } from './routes/publicRoutes.js';
@@ -14,6 +16,8 @@ import { createAdminChapterService } from './services/adminChapterService.js';
 import { createAdminMonetizationService } from './services/adminMonetizationService.js';
 import { createAdminStoryService } from './services/adminStoryService.js';
 import { createAuthService } from './services/authService.js';
+import { createBookmarkService } from './services/bookmarkService.js';
+import { createRankingService } from './services/rankingService.js';
 import { createCommentService } from './services/commentService.js';
 import { createHistoryService } from './services/historyService.js';
 import { createPublicService } from './services/publicService.js';
@@ -103,6 +107,11 @@ export function createApp(options?: CreateAppOptions): Express {
     now: options?.now,
   });
   const historyService = createHistoryService({ prisma: options?.prismaClient });
+  const bookmarkService = createBookmarkService({ prisma: options?.prismaClient });
+  const rankingService = createRankingService({
+    prisma: options?.prismaClient,
+    now: options?.now,
+  });
   const commentService = createCommentService({
     prisma: options?.prismaClient,
     now: options?.now,
@@ -130,6 +139,8 @@ export function createApp(options?: CreateAppOptions): Express {
   );
   app.use('/api', createPublicRouter({ publicService }));
   app.use('/api/history', createHistoryRouter({ historyService }));
+  app.use('/api/bookmarks', createBookmarkRouter({ bookmarkService }));
+  app.use('/api/ranking', createRankingRouter({ rankingService }));
   app.use('/api', createCommentRouter({ commentService }));
   app.use(
     '/api/admin',

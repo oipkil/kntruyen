@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import { AuthProvider } from './hooks/useAuth';
+import { BookmarksProvider } from './hooks/useBookmarks';
 import { PublicConfigProvider } from './hooks/usePublicConfig';
 import { ReadingHistoryProvider } from './hooks/useReadingHistory';
 import { ThemeProvider } from './hooks/useTheme';
@@ -13,7 +14,9 @@ import AdminStoriesPage from './pages/admin/AdminStoriesPage';
 import AuthPage from './pages/AuthPage';
 import ChapterReaderPage from './pages/ChapterReaderPage';
 import HomePage from './pages/HomePage';
+import LibraryPage from './pages/LibraryPage';
 import NotFoundPage from './pages/NotFoundPage';
+import RankingPage from './pages/RankingPage';
 import SearchPage from './pages/SearchPage';
 import StoryDetailPage from './pages/StoryDetailPage';
 
@@ -23,6 +26,8 @@ export function AppRoutes() {
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/search" element={<SearchPage />} />
+        <Route path="/library" element={<LibraryPage />} />
+        <Route path="/ranking" element={<RankingPage />} />
         <Route path="/stories/:slug" element={<StoryDetailPage />} />
         <Route path="/login" element={<AuthPage initialMode="login" />} />
         <Route path="/register" element={<AuthPage initialMode="register" />} />
@@ -47,11 +52,13 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <ReadingHistoryProvider>
+          <BookmarksProvider>
           <PublicConfigProvider>
             <BrowserRouter>
               <AppRoutes />
             </BrowserRouter>
           </PublicConfigProvider>
+          </BookmarksProvider>
         </ReadingHistoryProvider>
       </AuthProvider>
     </ThemeProvider>

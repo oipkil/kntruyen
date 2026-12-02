@@ -34,7 +34,7 @@ model User {
 
   readingHistories ReadingHistory[]
   comments         Comment[]
-
+  bookmarks        Bookmark[]
   @@map("users")
 }
 
@@ -68,6 +68,8 @@ model Story {
   storyGenres      StoryGenre[]
   chapters         Chapter[]
   readingHistories ReadingHistory[]
+  bookmarks        Bookmark[]
+  dailyViews       StoryDailyView[]
 
   @@index([status, lastChapterAt(sort: Desc)])
   @@index([status, totalViews(sort: Desc)])
@@ -191,4 +193,31 @@ model Banner {
 
   @@index([position, isActive, sortOrder(sort: Asc)])
   @@map("banners")
+}
+
+model Bookmark {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  storyId   String   @map("story_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, storyId])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("bookmarks")
+}
+
+model StoryDailyView {
+  id      String   @id @default(uuid()) @db.Uuid
+  storyId String   @map("story_id") @db.Uuid
+  day     DateTime @db.Date
+  views   Int      @default(0)
+
+  story   Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@unique([storyId, day])
+  @@index([day, views(sort: Desc)])
+  @@map("story_daily_views")
 }

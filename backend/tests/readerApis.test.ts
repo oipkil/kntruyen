@@ -584,6 +584,21 @@ function createInMemoryPrisma(store: MockStore): PrismaClient {
       },
     },
 
+    storyDailyView: {
+      upsert: async ({
+        create,
+      }: {
+        where: { storyId_day: { storyId: string; day: Date } };
+        create: { storyId: string; day: Date; views: number };
+        update: { views: { increment: number } };
+      }) => ({
+        id: crypto.randomUUID(),
+        storyId: create.storyId,
+        day: create.day,
+        views: create.views,
+      }),
+    },
+
     $transaction: async (
       arg: Array<Promise<unknown>> | ((tx: unknown) => Promise<unknown>),
     ) => {

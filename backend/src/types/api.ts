@@ -186,3 +186,15 @@ declare global {
     }
   }
 }
+
+export interface BookmarkDto {
+  storyId: string;
+  createdAt: string;
+  hasNewChapter: boolean;
+  story: StorySummaryDto;
+}
+
+export type RankingPeriod = 'day' | 'week' | 'month';
+
+export type RankingItemDto = StorySummaryDto & { rankViews: number };
+

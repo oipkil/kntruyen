@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DonateModal from '../src/components/DonateModal';
 import PromoBannerSlot from '../src/components/PromoBannerSlot';
 import { AuthProvider } from '../src/hooks/useAuth';
+import { BookmarksProvider } from '../src/hooks/useBookmarks';
 import { PublicConfigProvider } from '../src/hooks/usePublicConfig';
 import {
   GUEST_HISTORY_STORAGE_KEY,
@@ -33,9 +34,11 @@ function TestProviders({
     <ThemeProvider>
       <AuthProvider>
         <ReadingHistoryProvider>
-          <PublicConfigProvider>
-            <MemoryRouter initialEntries={initialEntries}>{children}</MemoryRouter>
-          </PublicConfigProvider>
+          <BookmarksProvider>
+            <PublicConfigProvider>
+              <MemoryRouter initialEntries={initialEntries}>{children}</MemoryRouter>
+            </PublicConfigProvider>
+          </BookmarksProvider>
         </ReadingHistoryProvider>
       </AuthProvider>
     </ThemeProvider>
