@@ -11,6 +11,7 @@
     "lint": "eslint src tests",
     "test": "vitest run",
     "prisma:generate": "prisma generate",
+    "import:mangadex": "node scripts/import-mangadex.mjs",
     "prisma:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
