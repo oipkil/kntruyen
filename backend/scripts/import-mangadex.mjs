@@ -16,7 +16,8 @@ Tuỳ chọn:
   -q, --query <tên>       Tìm truyện theo từ khoá trên MangaDex
       --id <uuid|url>     Lấy đúng 1 truyện theo MangaDex ID hoặc link mangadex.org/title/...
   -l, --limit <số>        Số truyện tối đa mỗi lần chạy (mặc định: 3)
-  -c, --chapters <số>     Số chương tối đa mỗi truyện (mặc định: 3)
+  -c, --chapters <số>     Số chương tối đa mỗi truyện, 0 = lấy TẤT CẢ (mặc định: 3)
+      --max-chapters <n>  Chỉ lấy truyện có tổng số chương đọc trực tiếp <= n
   -p, --pages <số>        Số trang tối đa mỗi chương, 0 = lấy hết (mặc định: 0)
       --lang <mã>         Ngôn ngữ bản dịch ưu tiên (mặc định: vi; ví dụ: vi,en)
       --featured          Đánh dấu truyện mới là Nổi bật (isFeatured = true)
@@ -124,6 +125,7 @@ async function main() {
       id: { type: 'string' },
       limit: { type: 'string', short: 'l', default: '3' },
       chapters: { type: 'string', short: 'c', default: '3' },
+      'max-chapters': { type: 'string', default: '0' },
       pages: { type: 'string', short: 'p', default: '0' },
       lang: { type: 'string', default: 'vi' },
       featured: { type: 'boolean', default: false },
@@ -138,7 +140,9 @@ async function main() {
   }
 
   const limit = Math.max(1, Number.parseInt(values.limit, 10) || 3);
-  const maxChapters = Math.max(1, Number.parseInt(values.chapters, 10) || 3);
+  const parsedChapters = Number.parseInt(values.chapters, 10);
+  const maxChapters = Number.isNaN(parsedChapters) ? 3 : Math.max(0, parsedChapters);
+  const maxChapterPool = Math.max(0, Number.parseInt(values['max-chapters'], 10) || 0);
   const maxPages = Math.max(0, Number.parseInt(values.pages, 10) || 0);
   const langs = values.lang
     .split(',')
@@ -179,7 +183,8 @@ async function main() {
     candidateMangas = [single.data];
   } else {
     const params = new URLSearchParams();
-    params.set('limit', String(Math.min(20, limit * 3)));
+    const candidateFetchLimit = maxChapterPool > 0 ? 30 : Math.min(20, limit * 3);
+    params.set('limit', String(candidateFetchLimit));
     for (const l of langs) {
       params.append('availableTranslatedLanguage[]', l);
     }
@@ -205,38 +210,61 @@ async function main() {
 
     const title = pickTitle(manga.attributes);
 
-    // Try languages in priority order
+    // Try languages in priority order (paginating feed up to all chapters)
     let chosenChapters = [];
     for (const lang of langs) {
-      const feedParams = new URLSearchParams({
-        'translatedLanguage[]': lang,
-        'order[chapter]': 'asc',
-        limit: String(Math.max(20, maxChapters * 3)),
-      });
-      feedParams.append('contentRating[]', 'safe');
-      feedParams.append('contentRating[]', 'suggestive');
-
-      const feedRes = await fetchJson(`${MANGADEX_API}/manga/${manga.id}/feed?${feedParams}`);
-      const valid = (feedRes.data || []).filter(
-        (ch) => ch.attributes.pages > 0 && ch.attributes.chapter && !ch.attributes.externalUrl,
-      );
-
       const seenNums = new Set();
-      for (const ch of valid) {
-        const num = Number.parseFloat(ch.attributes.chapter);
-        if (!Number.isFinite(num) || seenNums.has(num)) continue;
-        seenNums.add(num);
-        chosenChapters.push({ ...ch, parsedNum: num });
-        if (chosenChapters.length >= maxChapters) break;
+      const langChapters = [];
+      let offset = 0;
+      let totalFeed = Infinity;
+
+      while (offset < totalFeed) {
+        const feedParams = new URLSearchParams({
+          'translatedLanguage[]': lang,
+          'order[chapter]': 'asc',
+          limit: '100',
+          offset: String(offset),
+        });
+        feedParams.append('contentRating[]', 'safe');
+        feedParams.append('contentRating[]', 'suggestive');
+
+        const feedRes = await fetchJson(`${MANGADEX_API}/manga/${manga.id}/feed?${feedParams}`);
+        totalFeed = typeof feedRes.total === 'number' ? feedRes.total : 0;
+        const batch = feedRes.data || [];
+        if (batch.length === 0) break;
+
+        for (const ch of batch) {
+          if (ch.attributes.pages <= 0 || !ch.attributes.chapter || ch.attributes.externalUrl) {
+            continue;
+          }
+          const num = Number.parseFloat(ch.attributes.chapter);
+          if (!Number.isFinite(num) || seenNums.has(num)) continue;
+          seenNums.add(num);
+          langChapters.push({ ...ch, parsedNum: num });
+          if (maxChapters > 0 && langChapters.length >= maxChapters) break;
+        }
+
+        if (maxChapters > 0 && langChapters.length >= maxChapters) break;
+        offset += batch.length;
       }
 
-      if (chosenChapters.length > 0) break;
+      if (langChapters.length > 0) {
+        chosenChapters = langChapters;
+        break;
+      }
     }
 
     if (chosenChapters.length === 0) {
       console.log(`Bỏ qua "${title}" (không có chương đọc trực tiếp).`);
       continue;
     }
+
+    if (maxChapterPool > 0 && chosenChapters.length > maxChapterPool) {
+      console.log(`Bỏ qua "${title}" (có ${chosenChapters.length} chương > giới hạn ${maxChapterPool}).`);
+      continue;
+    }
+
+    console.log(`Tìm thấy "${title}" với ${chosenChapters.length} chương hợp lệ.`);
 
     let storyId;
     let existingChapterNums = new Set();
