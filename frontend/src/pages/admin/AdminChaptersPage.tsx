@@ -274,7 +274,7 @@ export default function AdminChaptersPage() {
         formData.append('files', file);
       }
       const res = await apiClient.post<ApiResponse<ChapterPageDto[]>>(
-        `/admin/chapters/${chapterDetail.id}/pages/upload?mode=${uploadMode}`,
+        `/admin/chapters/${chapterDetail.id}/pages/upload?mode=${uploadMode}&sortByName=false`,
         formData,
       );
       setPages(res.data);

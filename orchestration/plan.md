@@ -1,7 +1,7 @@
 # Orchestration Plan — WedTruyen MVP (Giai đoạn 3)
 
 ## Trạng thái tổng quan
-- **Giai đoạn hiện tại:** Hoàn tất Giai đoạn 3 (`8/8` task đạt ≥ 94/100) — Sẵn sàng **Giai đoạn 4 (Người dùng nghiệm thu)**
+- **Giai đoạn hiện tại:** Hoàn tất Giai đoạn 3 + T09A/T09B (`10/10` task đạt ≥ 94/100, `0 CRITICAL`, `0 MEDIUM`) — Sẵn sàng **Giai đoạn 4 (Người dùng nghiệm thu)**
 - **Điều phối viên:** Gemini 4 Neon (chỉ lập kế hoạch, giao task card, review diff, chạy kiểm chứng và chấm điểm — không tự code ứng dụng)
 - **Cổng duyệt #2:** Đã duyệt (`2026-12-02`)
 
@@ -17,3 +17,5 @@
 | **T06** | Frontend Admin CMS (`/admin`): Admin Guard/Layout, Genres, Stories, Chapters (Drag-drop Natural Sort & URL list), Monetization/VietQR/Banners, Comments Moderation & Tests | `gemini-4-hydrogen-medium` | 3 | T04 | `frontend/`, `orchestration/handoff/T06.md` | `DONE (95/100)` |
 | **T07** | Full Verification: Lint, Typecheck, All Tests, Production Build (`backend/` + `frontend/`) & Cập nhật `reuse-catalog.md` | `gemini-4-hydrogen-medium` | 4 | T05, T06 | `docs/00-foundation/reuse-catalog.md`, `orchestration/handoff/T07.md` | `DONE (97/100)` |
 | **T08** | Final Security & Architecture Audit (JWT, RBAC, `sharp`/Path Traversal, XSS, Zero-CLS, Cooldown, Transactions) | `gemini-4-carbon-high` | 4 | T07 | Chỉ đọc + `orchestration/handoff/T08.md` | `DONE (98/100 — PASS)` |
+| **T09A** | Polish Frontend Admin (`[M-01]` clearable optional fields khi sửa truyện, `[M-02]` `&sortByName=false` khi upload hàng đợi) & Tests | `gemini-4-hydrogen-medium` | 5 | T08 | `frontend/`, `orchestration/handoff/T09A.md` | `DONE (98/100)` |
+| **T09B** | Polish Backend Security (`[M-03]` `trust proxy` + `req.ip` chống spoof `X-Forwarded-For` + FIFO cap `50_000` cho `viewDedupCache`) & Tests | `gemini-4-neon-medium` | 5 | T08 | `backend/`, `orchestration/handoff/T09B.md` | `DONE (98/100)` |

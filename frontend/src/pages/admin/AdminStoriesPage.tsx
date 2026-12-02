@@ -167,14 +167,15 @@ export default function AdminStoriesPage() {
     setSuccessMsg(null);
 
     try {
+      const emptyOptional = editingStoryId ? null : undefined;
       const payload = {
         title: form.title.trim(),
-        altTitle: form.altTitle.trim() || undefined,
-        author: form.author.trim() || undefined,
-        description: form.description.trim() || undefined,
+        altTitle: form.altTitle.trim() || emptyOptional,
+        author: form.author.trim() || emptyOptional,
+        description: form.description.trim() || emptyOptional,
         status: form.status,
         isFeatured: form.isFeatured,
-        coverUrl: form.coverUrl.trim() || undefined,
+        coverUrl: form.coverUrl.trim() || emptyOptional,
         genreIds: form.genreIds,
       };
 

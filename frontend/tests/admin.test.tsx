@@ -223,13 +223,13 @@ describe('Admin CMS (/admin/*)', () => {
 
     await waitFor(() => {
       expect(postSpy).toHaveBeenCalledWith(
-        '/admin/chapters/ch1/pages/upload?mode=replace',
+        '/admin/chapters/ch1/pages/upload?mode=replace&sortByName=false',
         expect.any(FormData),
       );
     });
 
     const uploadCall = postSpy.mock.calls.find(
-      ([path]) => path === '/admin/chapters/ch1/pages/upload?mode=replace',
+      ([path]) => path === '/admin/chapters/ch1/pages/upload?mode=replace&sortByName=false',
     );
     expect(uploadCall).toBeDefined();
     const uploadedForm = uploadCall?.[1] as FormData;
@@ -388,5 +388,203 @@ describe('Admin CMS (/admin/*)', () => {
       expect(postSpy).toHaveBeenCalledWith('/admin/genres', { name: 'Huyền huyễn' });
     });
     expect(await screen.findByText('Huyền huyễn')).toBeInTheDocument();
+  });
+
+  it('AdminStoriesPage sends null for cleared optional fields when editing a story', async () => {
+    localStorage.setItem(AUTH_TOKEN_KEY, 'admin-jwt');
+
+    const existingStory: AdminStoryDetailDto = {
+      id: 's1',
+      title: 'Truyện Cũ',
+      slug: 'truyen-cu',
+      altTitle: 'Tên phụ cũ',
+      author: 'Tác giả cũ',
+      coverUrl: 'https://example.com/old-cover.webp',
+      status: 'ONGOING',
+      isFeatured: false,
+      totalViews: 10,
+      lastChapterAt: null,
+      description: 'Mô tả cũ',
+      genres: [],
+      genreIds: [],
+      chapters: [],
+    };
+
+    vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+      if (path === '/config/public') {
+        return { data: BASE_PUBLIC_CONFIG };
+      }
+      if (path === '/auth/me') {
+        return {
+          data: { id: 'a1', email: 'admin@test.local', displayName: 'Admin', role: 'ADMIN' },
+        };
+      }
+      if (path === '/genres') {
+        return { data: [] };
+      }
+      if (path.startsWith('/admin/stories?')) {
+        return {
+          data: [
+            {
+              id: existingStory.id,
+              title: existingStory.title,
+              slug: existingStory.slug,
+              altTitle: existingStory.altTitle,
+              author: existingStory.author,
+              coverUrl: existingStory.coverUrl,
+              status: existingStory.status,
+              isFeatured: existingStory.isFeatured,
+              totalViews: existingStory.totalViews,
+              lastChapterAt: existingStory.lastChapterAt,
+              genres: existingStory.genres,
+            },
+          ],
+          meta: { page: 1, limit: 20, total: 1, totalPages: 1 },
+        };
+      }
+      if (path === '/admin/stories/s1') {
+        return { data: existingStory };
+      }
+      throw new Error(`Unexpected GET ${path}`);
+    });
+
+    const patchSpy = vi.spyOn(apiClient, 'patch').mockResolvedValue({
+      data: {
+        ...existingStory,
+        altTitle: null,
+        author: null,
+        coverUrl: null,
+        description: null,
+      },
+    });
+
+    renderAdminRoutes('/admin/stories');
+
+    expect(await screen.findByText('Truyện Cũ')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Sửa Truyện Cũ' }));
+
+    expect(await screen.findByText('Chỉnh sửa truyện')).toBeInTheDocument();
+
+    fireEvent.change(screen.getByDisplayValue('Tên phụ cũ'), { target: { value: '   ' } });
+    fireEvent.change(screen.getByDisplayValue('Tác giả cũ'), { target: { value: '' } });
+    fireEvent.change(screen.getByDisplayValue('https://example.com/old-cover.webp'), {
+      target: { value: '' },
+    });
+    fireEvent.change(screen.getByDisplayValue('Mô tả cũ'), { target: { value: '  ' } });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Lưu thay đổi' }));
+
+    await waitFor(() => {
+      expect(patchSpy).toHaveBeenCalledWith('/admin/stories/s1', {
+        title: 'Truyện Cũ',
+        altTitle: null,
+        author: null,
+        description: null,
+        status: 'ONGOING',
+        isFeatured: false,
+        coverUrl: null,
+        genreIds: [],
+      });
+    });
+  });
+
+  it('AdminChaptersPage preserves manual queue reorder and sends sortByName=false', async () => {
+    localStorage.setItem(AUTH_TOKEN_KEY, 'admin-jwt');
+
+    const storyDetail: AdminStoryDetailDto = {
+      id: 's1',
+      title: 'Truyện Test',
+      slug: 'truyen-test',
+      altTitle: null,
+      author: 'Tác giả',
+      coverUrl: null,
+      status: 'ONGOING',
+      isFeatured: false,
+      totalViews: 0,
+      lastChapterAt: null,
+      description: null,
+      genres: [],
+      genreIds: [],
+      chapters: [
+        {
+          id: 'ch1',
+          chapterNumber: 1,
+          title: 'Mở đầu',
+          viewCount: 0,
+          isPublished: false,
+          publishedAt: null,
+        },
+      ],
+    };
+
+    const chapterDetail: AdminChapterDetailDto = {
+      id: 'ch1',
+      story: { id: 's1', title: 'Truyện Test', slug: 'truyen-test', coverUrl: null },
+      chapterNumber: 1,
+      title: 'Mở đầu',
+      viewCount: 0,
+      isPublished: false,
+      publishedAt: null,
+      prevChapterNumber: null,
+      nextChapterNumber: null,
+      pages: [],
+    };
+
+    vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+      if (path === '/config/public') {
+        return { data: BASE_PUBLIC_CONFIG };
+      }
+      if (path === '/auth/me') {
+        return {
+          data: { id: 'a1', email: 'admin@test.local', displayName: 'Admin', role: 'ADMIN' },
+        };
+      }
+      if (path === '/admin/stories/s1') {
+        return { data: storyDetail };
+      }
+      if (path === '/admin/chapters/ch1') {
+        return { data: chapterDetail };
+      }
+      throw new Error(`Unexpected GET ${path}`);
+    });
+
+    const postSpy = vi.spyOn(apiClient, 'post').mockResolvedValue({ data: [] });
+
+    renderAdminRoutes('/admin/stories/s1/chapters');
+
+    expect(await screen.findByText('Thông tin Chương 1')).toBeInTheDocument();
+
+    const fileInput = screen.getByLabelText('Chọn nhiều file ảnh chương') as HTMLInputElement;
+    const files = [
+      new File(['a'], 'page_1.png', { type: 'image/png' }),
+      new File(['b'], 'page_2.png', { type: 'image/png' }),
+    ];
+
+    fireEvent.change(fileInput, { target: { files } });
+
+    expect(await screen.findByText('1. page_1.png')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Đưa page_2.png lên' }));
+
+    const reorderedItems = await screen.findAllByText(/page_\d+\.png/);
+    expect(reorderedItems.map((el) => el.textContent)).toEqual([
+      '1. page_2.png',
+      '2. page_1.png',
+    ]);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Bắt đầu upload' }));
+
+    await waitFor(() => {
+      expect(postSpy).toHaveBeenCalledWith(
+        '/admin/chapters/ch1/pages/upload?mode=replace&sortByName=false',
+        expect.any(FormData),
+      );
+    });
+
+    const uploadCall = postSpy.mock.calls.find(
+      ([path]) => path === '/admin/chapters/ch1/pages/upload?mode=replace&sortByName=false',
+    );
+    const uploadedForm = uploadCall?.[1] as FormData;
+    const uploadedNames = uploadedForm.getAll('files').map((f) => (f as File).name);
+    expect(uploadedNames).toEqual(['page_2.png', 'page_1.png']);
   });
 });

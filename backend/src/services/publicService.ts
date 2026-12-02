@@ -14,6 +14,7 @@ import type {
 } from '../types/api.js';
 
 export const VIEW_DEDUP_WINDOW_MS = 10 * 60 * 1000; // BR-008: 10 minutes
+export const DEFAULT_MAX_VIEW_CACHE_SIZE = 50_000;
 const PUBLIC_STORY_STATUSES: StoryStatus[] = ['ONGOING', 'COMPLETED'];
 
 export interface PublicStoriesQuery {
@@ -36,6 +37,7 @@ export interface GetChapterOptions {
 export interface PublicServiceDeps {
   prisma?: PrismaClient;
   viewDedupCache?: Map<string, number>;
+  maxViewCacheSize?: number;
   now?: () => number;
 }
 
@@ -53,24 +55,40 @@ function toIsoOrNull(date: Date | null | undefined): string | null {
 export function createPublicService(deps?: PublicServiceDeps) {
   const db = deps?.prisma ?? defaultPrisma;
   const viewDedupCache = deps?.viewDedupCache ?? new Map<string, number>();
+  const maxViewCacheSize =
+    deps?.maxViewCacheSize !== undefined && deps.maxViewCacheSize > 0
+      ? Math.floor(deps.maxViewCacheSize)
+      : DEFAULT_MAX_VIEW_CACHE_SIZE;
   const now = deps?.now ?? (() => Date.now());
 
   function shouldCountView(chapterId: string, viewerKey: string): boolean {
     const currentTime = now();
+    const dedupKey = `${chapterId}:${viewerKey}`;
+    const lastViewedAt = viewDedupCache.get(dedupKey);
 
-    // Prevent unbounded growth in long-running processes
-    if (viewDedupCache.size > 5000) {
+    if (lastViewedAt !== undefined && currentTime - lastViewedAt < VIEW_DEDUP_WINDOW_MS) {
+      return false;
+    }
+
+    if (lastViewedAt !== undefined) {
+      viewDedupCache.delete(dedupKey);
+    }
+
+    // Prevent unbounded growth in long-running processes: prune expired entries first, then FIFO evict
+    if (viewDedupCache.size >= maxViewCacheSize) {
       for (const [key, timestamp] of viewDedupCache.entries()) {
         if (currentTime - timestamp >= VIEW_DEDUP_WINDOW_MS) {
           viewDedupCache.delete(key);
         }
       }
-    }
 
-    const dedupKey = `${chapterId}:${viewerKey}`;
-    const lastViewedAt = viewDedupCache.get(dedupKey);
-    if (lastViewedAt !== undefined && currentTime - lastViewedAt < VIEW_DEDUP_WINDOW_MS) {
-      return false;
+      while (viewDedupCache.size >= maxViewCacheSize) {
+        const oldestKey = viewDedupCache.keys().next().value;
+        if (oldestKey === undefined) {
+          break;
+        }
+        viewDedupCache.delete(oldestKey);
+      }
     }
 
     viewDedupCache.set(dedupKey, currentTime);

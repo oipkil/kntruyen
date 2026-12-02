@@ -23,11 +23,42 @@ export interface CreateAppOptions {
   prismaClient?: PrismaClient;
   authRateLimiter?: RateLimitRequestHandler;
   viewDedupCache?: Map<string, number>;
+  maxViewCacheSize?: number;
+  trustProxy?: boolean | number | string;
   now?: () => number;
+}
+
+export function resolveTrustProxy(
+  value?: boolean | number | string,
+  envValue: string | undefined = process.env.TRUST_PROXY,
+): boolean | number | string {
+  if (value !== undefined) {
+    return value;
+  }
+
+  if (envValue === undefined) {
+    return false;
+  }
+
+  const trimmed = envValue.trim();
+  const normalized = trimmed.toLowerCase();
+
+  if (normalized === '' || normalized === 'false' || normalized === '0') {
+    return false;
+  }
+  if (normalized === 'true') {
+    return true;
+  }
+  if (/^\d+$/.test(trimmed)) {
+    return Number.parseInt(trimmed, 10);
+  }
+
+  return trimmed;
 }
 
 export function createApp(options?: CreateAppOptions): Express {
   const app = express();
+  app.set('trust proxy', resolveTrustProxy(options?.trustProxy));
 
   app.use(
     helmet({
@@ -68,6 +99,7 @@ export function createApp(options?: CreateAppOptions): Express {
   const publicService = createPublicService({
     prisma: options?.prismaClient,
     viewDedupCache: options?.viewDedupCache,
+    maxViewCacheSize: options?.maxViewCacheSize,
     now: options?.now,
   });
   const historyService = createHistoryService({ prisma: options?.prismaClient });

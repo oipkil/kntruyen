@@ -12,3 +12,5 @@
 | T06 | Gemini 4 Hydrogen | 1 | 95/100 | Đạt | Frontend Admin CMS (`/admin/*`), 19/19 tests pass |
 | T07 | Gemini 4 Hydrogen | 1 | 97/100 | Đạt | Full Verification (63/63 tests, lint, typecheck, build) & cập nhật `reuse-catalog.md` |
 | T08 | Gemini 4 Carbon | 1 | 98/100 | Đạt (`PASS`) | Final Security & Architecture Audit (`0 CRITICAL`, `3 MEDIUM`, `5 LOW`, khớp 30/30 APIs) |
+| T09A | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Xử lý `[M-01]` & `[M-02]` (Admin Stories clearable fields & Chapters `sortByName=false`), 21/21 frontend tests pass |
+| T09B | Gemini 4 Neon | 1 | 98/100 | Đạt | Xử lý `[M-03]` (`trust proxy` + `req.ip` + FIFO cap `50_000` `viewDedupCache`), 47/47 backend tests pass |

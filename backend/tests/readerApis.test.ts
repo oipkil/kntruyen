@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { PrismaClient } from '@prisma/client';
-import { createApp } from '../src/app.js';
+import { createApp, resolveTrustProxy } from '../src/app.js';
 import { signToken, verifyToken } from '../src/lib/jwt.js';
 import { buildSearchText } from '../src/lib/text.js';
 import { createAuthRateLimiter } from '../src/middlewares/rateLimiters.js';
@@ -1075,6 +1075,120 @@ describe('Reader & Engagement APIs (T03)', () => {
         .set('X-Forwarded-For', '203.0.113.10');
       expect(afterWindowRes.status).toBe(200);
       expect(afterWindowRes.body.data.viewCount).toBe(initialCh1Views + 2);
+    });
+
+    it('M-03: ignores spoofed X-Forwarded-For when trustProxy is disabled (default false)', async () => {
+      const cache = new Map<string, number>();
+      const directApp = createApp({
+        prismaClient: prismaMock,
+        viewDedupCache: cache,
+        now: () => currentTimeMs,
+      });
+
+      const initialStoryViews = store.stories.find((s) => s.id === IDS.storyOngoing)!.totalViews;
+      const initialCh1Views = store.chapters.find((c) => c.id === IDS.ch1)!.viewCount;
+
+      const spoofedIps = ['198.51.100.1', '198.51.100.2', '198.51.100.3', '198.51.100.4'];
+      for (const fakeIp of spoofedIps) {
+        currentTimeMs += 5_000;
+        const res = await request(directApp)
+          .get('/api/stories/doc-bo-tieu-dao/chapters/1')
+          .set('X-Forwarded-For', fakeIp);
+        expect(res.status).toBe(200);
+        expect(res.body.data.viewCount).toBe(initialCh1Views + 1);
+      }
+
+      expect(store.chapters.find((c) => c.id === IDS.ch1)!.viewCount).toBe(initialCh1Views + 1);
+      expect(store.stories.find((s) => s.id === IDS.storyOngoing)!.totalViews).toBe(
+        initialStoryViews + 1,
+      );
+      expect(cache.size).toBe(1);
+    });
+
+    it('M-03: resolves client IP from X-Forwarded-For when trustProxy is 1 and parses TRUST_PROXY env', async () => {
+      expect(resolveTrustProxy(undefined, undefined)).toBe(false);
+      expect(resolveTrustProxy(undefined, 'false')).toBe(false);
+      expect(resolveTrustProxy(undefined, '0')).toBe(false);
+      expect(resolveTrustProxy(undefined, 'true')).toBe(true);
+      expect(resolveTrustProxy(undefined, '1')).toBe(1);
+      expect(resolveTrustProxy(undefined, '2')).toBe(2);
+      expect(resolveTrustProxy(undefined, 'loopback')).toBe('loopback');
+      expect(resolveTrustProxy(1, 'false')).toBe(1);
+
+      const cache = new Map<string, number>();
+      const proxiedApp = createApp({
+        prismaClient: prismaMock,
+        trustProxy: 1,
+        viewDedupCache: cache,
+        now: () => currentTimeMs,
+      });
+
+      const initialCh1Views = store.chapters.find((c) => c.id === IDS.ch1)!.viewCount;
+
+      // Client 1 first view -> +1
+      const res1 = await request(proxiedApp)
+        .get('/api/stories/doc-bo-tieu-dao/chapters/1')
+        .set('X-Forwarded-For', '203.0.113.10');
+      expect(res1.status).toBe(200);
+      expect(res1.body.data.viewCount).toBe(initialCh1Views + 1);
+
+      // Client 1 repeat within 10m -> deduped
+      currentTimeMs += 10_000;
+      const res1Repeat = await request(proxiedApp)
+        .get('/api/stories/doc-bo-tieu-dao/chapters/1')
+        .set('X-Forwarded-For', '203.0.113.10');
+      expect(res1Repeat.status).toBe(200);
+      expect(res1Repeat.body.data.viewCount).toBe(initialCh1Views + 1);
+
+      // Client 2 behind proxy -> +1 (total +2)
+      const res2 = await request(proxiedApp)
+        .get('/api/stories/doc-bo-tieu-dao/chapters/1')
+        .set('X-Forwarded-For', '203.0.113.11');
+      expect(res2.status).toBe(200);
+      expect(res2.body.data.viewCount).toBe(initialCh1Views + 2);
+
+      expect(Array.from(cache.keys())).toEqual([
+        `${IDS.ch1}:203.0.113.10`,
+        `${IDS.ch1}:203.0.113.11`,
+      ]);
+    });
+
+    it('M-03: bounds viewDedupCache to maxViewCacheSize using expired pruning and FIFO eviction', async () => {
+      const cache = new Map<string, number>();
+      const cappedApp = createApp({
+        prismaClient: prismaMock,
+        trustProxy: 1,
+        viewDedupCache: cache,
+        maxViewCacheSize: 3,
+        now: () => currentTimeMs,
+      });
+
+      const ips = ['198.51.100.1', '198.51.100.2', '198.51.100.3', '198.51.100.4', '198.51.100.5'];
+      for (const ip of ips) {
+        currentTimeMs += 1_000;
+        const res = await request(cappedApp)
+          .get('/api/stories/doc-bo-tieu-dao/chapters/1')
+          .set('X-Forwarded-For', ip);
+        expect(res.status).toBe(200);
+        expect(cache.size).toBeLessThanOrEqual(3);
+      }
+
+      expect(cache.size).toBe(3);
+      expect(Array.from(cache.keys())).toEqual([
+        `${IDS.ch1}:198.51.100.3`,
+        `${IDS.ch1}:198.51.100.4`,
+        `${IDS.ch1}:198.51.100.5`,
+      ]);
+
+      // Advance time so the oldest active entry expires while a newer one is still valid
+      currentTimeMs += 10 * 60 * 1000 - 1_500;
+      const pruneRes = await request(cappedApp)
+        .get('/api/stories/doc-bo-tieu-dao/chapters/1')
+        .set('X-Forwarded-For', '198.51.100.6');
+      expect(pruneRes.status).toBe(200);
+      expect(cache.size).toBeLessThanOrEqual(3);
+      expect(cache.has(`${IDS.ch1}:198.51.100.3`)).toBe(false);
+      expect(cache.has(`${IDS.ch1}:198.51.100.6`)).toBe(true);
     });
   });
 
