@@ -366,15 +366,24 @@ async function main() {
       if (pageFiles.length === 0) continue;
 
       const chTitle = ch.attributes.title ? ch.attributes.title.slice(0, 120) : undefined;
-      const createdChapter = await fetchJson(`${API_BASE}/admin/stories/${storyId}/chapters`, {
-        method: 'POST',
-        headers: { ...authHeaders, 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          chapterNumber: ch.parsedNum,
-          title: chTitle,
-          isPublished: false,
-        }),
-      });
+      let createdChapter;
+      try {
+        createdChapter = await fetchJson(`${API_BASE}/admin/stories/${storyId}/chapters`, {
+          method: 'POST',
+          headers: { ...authHeaders, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            chapterNumber: ch.parsedNum,
+            title: chTitle,
+            isPublished: false,
+          }),
+        });
+      } catch (err) {
+        if (String(err.message).includes('HTTP 409')) {
+          console.log(`  ~ Bỏ qua Chương ${ch.parsedNum} (đã tồn tại).`);
+          continue;
+        }
+        throw err;
+      }
       const chapterId = createdChapter.data.id;
 
       const form = new FormData();
