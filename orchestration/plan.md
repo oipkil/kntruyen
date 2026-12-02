@@ -1,0 +1,19 @@
+# Orchestration Plan — WedTruyen MVP (Giai đoạn 3)
+
+## Trạng thái tổng quan
+- **Giai đoạn hiện tại:** Giai đoạn 3 — Điều phối & Thực thi tiếp sức (`/swarm`)
+- **Điều phối viên:** Gemini 4 Neon (chỉ lập kế hoạch, giao task card, review diff, chạy kiểm chứng và chấm điểm — không tự code ứng dụng)
+- **Cổng duyệt #2:** Đã duyệt (`2026-12-02`)
+
+## Danh sách Task & Phụ thuộc
+
+| ID | Tên task | Model giao | Wave | Phụ thuộc | Phạm vi được sửa | Trạng thái |
+|---|---|---|---|---|---|---|
+| **T01** | Backend Foundation: Prisma Schema, Seed, Types, Libs (`sharp` WebP/Slice, Unaccent), Middlewares & Unit Tests | `gemini-4-neon-medium` | 1 | Không | `backend/`, `orchestration/handoff/T01.md` | `IN_PROGRESS` |
+| **T02** | Frontend Foundation: Deps, Proxy, API Types/Client, Hooks (`useTheme`, `useAuth`, `useReadingHistory`, `useSponsorCooldown`), Layout & Unit Tests | `gemini-4-hydrogen-medium` | 1 | Không | `frontend/`, `orchestration/handoff/T02.md` | `IN_PROGRESS` |
+| **T03** | Backend Reader & Engagement APIs: Auth, Public Config/Stories/Chapter Reader (anti-F5), History Sync, Comments (15s limit) & Tests | `gemini-4-neon-medium` | 2 | T01 | `backend/`, `orchestration/handoff/T03.md` | `PENDING` |
+| **T04** | Frontend Reader Experience: Home, Search, Story Detail, Webtoon Reader (Zero-CLS, Preload 70%, Auto-scroll), VietQR Modal, Sponsor Banner, Comments, Auth & Tests | `gemini-4-hydrogen-medium` | 2 | T02 | `frontend/`, `orchestration/handoff/T04.md` | `PENDING` |
+| **T05** | Backend Admin APIs: Genres, Stories, Chapters, Multi-image WebP Upload/URLs/Reorder/Cleanup, Monetization Config, Banners, Comment Moderation & Tests | `gemini-4-neon-medium` | 3 | T03 | `backend/`, `orchestration/handoff/T05.md` | `PENDING` |
+| **T06** | Frontend Admin CMS (`/admin`): Admin Guard/Layout, Genres, Stories, Chapters (Drag-drop Natural Sort & URL list), Monetization/VietQR/Banners, Comments Moderation & Tests | `gemini-4-hydrogen-medium` | 3 | T04 | `frontend/`, `orchestration/handoff/T06.md` | `PENDING` |
+| **T07** | Full Verification: Lint, Typecheck, All Tests, Production Build (`backend/` + `frontend/`) & Cập nhật `reuse-catalog.md` | `gemini-4-hydrogen-medium` | 4 | T05, T06 | `docs/00-foundation/reuse-catalog.md`, `orchestration/handoff/T07.md` | `PENDING` |
+| **T08** | Final Security & Architecture Audit (JWT, RBAC, `sharp`/Path Traversal, XSS, Zero-CLS, Cooldown, Transactions) | `gemini-4-carbon-high` | 4 | T07 | Chỉ đọc + `orchestration/handoff/T08.md` | `PENDING` |
