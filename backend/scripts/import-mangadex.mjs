@@ -18,6 +18,7 @@ Tuỳ chọn:
   -l, --limit <số>        Số truyện tối đa mỗi lần chạy (mặc định: 3)
   -c, --chapters <số>     Số chương tối đa mỗi truyện, 0 = lấy TẤT CẢ (mặc định: 3)
       --max-chapters <n>  Chỉ lấy truyện có tổng số chương đọc trực tiếp <= n
+      --from-start        Chỉ nhận truyện có chương đầu tiên <= 2 (bắt đầu từ ch.0/1)
   -p, --pages <số>        Số trang tối đa mỗi chương, 0 = lấy hết (mặc định: 0)
       --lang <mã>         Ngôn ngữ bản dịch ưu tiên (mặc định: vi; ví dụ: vi,en)
       --featured          Đánh dấu truyện mới là Nổi bật (isFeatured = true)
@@ -126,6 +127,7 @@ async function main() {
       limit: { type: 'string', short: 'l', default: '3' },
       chapters: { type: 'string', short: 'c', default: '3' },
       'max-chapters': { type: 'string', default: '0' },
+      'from-start': { type: 'boolean', default: false },
       pages: { type: 'string', short: 'p', default: '0' },
       lang: { type: 'string', default: 'vi' },
       featured: { type: 'boolean', default: false },
@@ -143,6 +145,7 @@ async function main() {
   const parsedChapters = Number.parseInt(values.chapters, 10);
   const maxChapters = Number.isNaN(parsedChapters) ? 3 : Math.max(0, parsedChapters);
   const maxChapterPool = Math.max(0, Number.parseInt(values['max-chapters'], 10) || 0);
+  const requireFromStart = Boolean(values['from-start']);
   const maxPages = Math.max(0, Number.parseInt(values.pages, 10) || 0);
   const langs = values.lang
     .split(',')
@@ -249,6 +252,12 @@ async function main() {
       }
 
       if (langChapters.length > 0) {
+        langChapters.sort((a, b) => a.parsedNum - b.parsedNum);
+        const firstNum = langChapters[0].parsedNum;
+        if (requireFromStart && firstNum > 2) {
+          console.log(`  [${lang}] "${title}" bắt đầu từ chương ${firstNum} (> 2), thử ngôn ngữ khác...`);
+          continue;
+        }
         chosenChapters = langChapters;
         break;
       }
