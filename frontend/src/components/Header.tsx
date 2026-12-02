@@ -53,9 +53,9 @@ export default function Header() {
           <span className="font-display">WedTruyen</span>
         </Link>
 
-        <nav aria-label="�i?u hu?ng ch�nh" className="hidden items-center gap-1 md:flex">
-          <Link to="/library" className="rounded-full px-3 py-1.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">T? truy?n</Link>
-          <Link to="/ranking" className="rounded-full px-3 py-1.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">X?p h?ng</Link>
+        <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">
+          <Link to="/library" className="rounded-full px-3 py-1.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">Tủ truyện</Link>
+          <Link to="/ranking" className="rounded-full px-3 py-1.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">Xếp hạng</Link>
         </nav>
 
         <form onSubmit={handleSearch} className="hidden max-w-md flex-1 md:flex">
@@ -158,8 +158,8 @@ export default function Header() {
           </form>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Link to="/library" onClick={() => setMobileOpen(false)} className="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:text-zinc-200">T? truy?n</Link>
-            <Link to="/ranking" onClick={() => setMobileOpen(false)} className="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:text-zinc-200">X?p h?ng</Link>
+            <Link to="/library" onClick={() => setMobileOpen(false)} className="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:text-zinc-200">Tủ truyện</Link>
+            <Link to="/ranking" onClick={() => setMobileOpen(false)} className="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:text-zinc-200">Xếp hạng</Link>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
