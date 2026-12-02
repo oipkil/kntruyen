@@ -47,9 +47,13 @@ export default function Header() {
           to="/"
           className="group flex shrink-0 items-center gap-2.5 text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white"
         >
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-sm font-black text-zinc-950 shadow-sm transition-transform group-hover:-rotate-3">
-            W
-          </span>
+          <img
+            src="/logo.webp"
+            alt="WedTruyen logo"
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-lg object-cover ring-2 ring-emerald-500/80 shadow-xs transition-transform group-hover:-rotate-3"
+          />
           <span className="font-display">WedTruyen</span>
         </Link>
 
