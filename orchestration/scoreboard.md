@@ -16,3 +16,5 @@
 | T09B | Gemini 4 Neon | 1 | 98/100 | Đạt | Xử lý `[M-03]` (`trust proxy` + `req.ip` + FIFO cap `50_000` `viewDedupCache`), 47/47 backend tests pass |
 | T10 | Gemini 4 Neon | 1 | 98/100 | Đạt | V2 Backend: Bookmarks, `story_daily_views`, Ranking APIs, 52/52 backend tests pass |
 | T11 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | V2 Frontend: Tủ truyện `/library`, nút Theo dõi, Xếp hạng `/ranking` & Top 5, 29/29 frontend tests pass |
+| T12 | Gemini 4 Neon | 1 | 98/100 | Đạt | V3 Backend: Reports, Ratings, Notifications Seen, Admin Dashboard, 56/56 backend tests pass |
+| T13 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | V3 Frontend: ReportModal, NotificationBell, StarRating, AdminDashboard/Reports, Chapter Pagination, 34/34 frontend tests pass |

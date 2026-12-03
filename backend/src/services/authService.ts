@@ -20,6 +20,7 @@ export interface LoginInput {
 
 export interface AuthServiceDeps {
   prisma?: PrismaClient;
+  now?: () => number;
 }
 
 function deriveDefaultDisplayName(normalizedEmail: string): string {
@@ -35,17 +36,20 @@ function toAuthUserDto(user: {
   email: string;
   displayName: string;
   role: UserRole;
+  notificationsSeenAt?: Date | null;
 }): AuthUserDto {
   return {
     id: user.id,
     email: user.email,
     displayName: user.displayName,
     role: user.role,
+    notificationsSeenAt: user.notificationsSeenAt ? user.notificationsSeenAt.toISOString() : null,
   };
 }
 
 export function createAuthService(deps?: AuthServiceDeps) {
   const db = deps?.prisma ?? defaultPrisma;
+  const now = deps?.now ?? (() => Date.now());
 
   return {
     /**
@@ -81,6 +85,7 @@ export function createAuthService(deps?: AuthServiceDeps) {
           email: true,
           displayName: true,
           role: true,
+          notificationsSeenAt: true,
         },
       });
 
@@ -107,6 +112,7 @@ export function createAuthService(deps?: AuthServiceDeps) {
           displayName: true,
           role: true,
           passwordHash: true,
+          notificationsSeenAt: true,
         },
       });
 
@@ -140,6 +146,7 @@ export function createAuthService(deps?: AuthServiceDeps) {
           email: true,
           displayName: true,
           role: true,
+          notificationsSeenAt: true,
         },
       });
 
@@ -152,6 +159,19 @@ export function createAuthService(deps?: AuthServiceDeps) {
       }
 
       return toAuthUserDto(user);
+    },
+
+    /**
+     * BR-036: Mark all chapter update notifications as seen for the authenticated user.
+     */
+    async markNotificationsSeen(userId: string): Promise<{ seenAt: string }> {
+      const seenAt = new Date(now());
+      await db.user.update({
+        where: { id: userId },
+        data: { notificationsSeenAt: seenAt },
+        select: { id: true },
+      });
+      return { seenAt: seenAt.toISOString() };
     },
   };
 }

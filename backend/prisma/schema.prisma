@@ -23,18 +23,34 @@ enum BannerPosition {
   CHAPTER_END
 }
 
-model User {
-  id               String           @id @default(uuid()) @db.Uuid
-  email            String           @unique @db.VarChar(255)
-  passwordHash     String           @map("password_hash") @db.VarChar(255)
-  displayName      String           @map("display_name") @db.VarChar(100)
-  role             UserRole         @default(USER)
-  createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+enum ReportReason {
+  BROKEN_IMAGE
+  WRONG_ORDER
+  MISSING_PAGES
+  OTHER
+}
 
-  readingHistories ReadingHistory[]
-  comments         Comment[]
-  bookmarks        Bookmark[]
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id                  String           @id @default(uuid()) @db.Uuid
+  email               String           @unique @db.VarChar(255)
+  passwordHash        String           @map("password_hash") @db.VarChar(255)
+  displayName         String           @map("display_name") @db.VarChar(100)
+  role                UserRole         @default(USER)
+  notificationsSeenAt DateTime?        @map("notifications_seen_at") @db.Timestamptz
+  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+
+  readingHistories    ReadingHistory[]
+  comments            Comment[]
+  bookmarks           Bookmark[]
+  chapterReports      ChapterReport[]
+  storyRatings        StoryRating[]
   @@map("users")
 }
 
@@ -61,6 +77,8 @@ model Story {
   status           StoryStatus      @default(ONGOING)
   isFeatured       Boolean          @default(false) @map("is_featured")
   totalViews       Int              @default(0) @map("total_views")
+  ratingAvg        Float            @default(0) @map("rating_avg")
+  ratingCount      Int              @default(0) @map("rating_count")
   lastChapterAt    DateTime?        @map("last_chapter_at") @db.Timestamptz
   createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
@@ -70,6 +88,7 @@ model Story {
   readingHistories ReadingHistory[]
   bookmarks        Bookmark[]
   dailyViews       StoryDailyView[]
+  ratings          StoryRating[]
 
   @@index([status, lastChapterAt(sort: Desc)])
   @@index([status, totalViews(sort: Desc)])
@@ -105,6 +124,7 @@ model Chapter {
   pages            ChapterPage[]
   comments         Comment[]
   readingHistories ReadingHistory[]
+  reports          ChapterReport[]
 
   @@unique([storyId, chapterNumber])
   @@index([storyId, isPublished, chapterNumber(sort: Desc)])
@@ -220,4 +240,39 @@ model StoryDailyView {
   @@unique([storyId, day])
   @@index([day, views(sort: Desc)])
   @@map("story_daily_views")
+}
+
+
+model ChapterReport {
+  id          String       @id @default(uuid()) @db.Uuid
+  chapterId   String       @map("chapter_id") @db.Uuid
+  userId      String       @map("user_id") @db.Uuid
+  reason      ReportReason
+  description String?      @db.VarChar(500)
+  status      ReportStatus @default(PENDING)
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz
+
+  chapter     Chapter      @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("chapter_reports")
+}
+
+model StoryRating {
+  id        String   @id @default(uuid()) @db.Uuid
+  storyId   String   @map("story_id") @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  score     Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz
+
+  story     Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, storyId])
+  @@index([storyId])
+  @@map("story_ratings")
 }

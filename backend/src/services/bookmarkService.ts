@@ -25,6 +25,8 @@ export interface StoryRowForSummary {
   status: StoryStatus;
   isFeatured: boolean;
   totalViews: number;
+  ratingAvg?: number;
+  ratingCount?: number;
   lastChapterAt: Date | null;
   chapters: Array<{
     id: string;
@@ -64,6 +66,8 @@ export function toStorySummaryDto(story: StoryRowForSummary): StorySummaryDto {
     status: story.status,
     isFeatured: story.isFeatured,
     totalViews: story.totalViews,
+    ratingAvg: story.ratingAvg ?? 0,
+    ratingCount: story.ratingCount ?? 0,
     lastChapterAt: story.lastChapterAt ? story.lastChapterAt.toISOString() : null,
     latestChapters: story.chapters.map((chapter) => ({
       id: chapter.id,

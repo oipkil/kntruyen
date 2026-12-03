@@ -8,8 +8,10 @@ import {
 import { requireAdmin, requireAuth } from '../middlewares/auth.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import type { AdminChapterService } from '../services/adminChapterService.js';
+import type { AdminDashboardService } from '../services/adminDashboardService.js';
 import type { AdminMonetizationService } from '../services/adminMonetizationService.js';
 import type { AdminStoryService } from '../services/adminStoryService.js';
+import type { ReportService } from '../services/reportService.js';
 
 const uuidParamSchema = z.object({
   id: z.string().uuid('ID không hợp lệ.'),
@@ -217,16 +219,37 @@ const adminCommentsQuerySchema = z.object({
     .default(20),
 });
 
+const adminReportsQuerySchema = z.object({
+  status: z.enum(['PENDING', 'RESOLVED', 'DISMISSED']).optional(),
+  page: z.coerce.number().int().min(1, 'Trang phải lớn hơn hoặc bằng 1.').default(1),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1, 'Giới hạn phải từ 1 đến 50.')
+    .max(50, 'Giới hạn phải từ 1 đến 50.')
+    .default(20),
+});
+
+const updateReportStatusBodySchema = z.object({
+  status: z.enum(['PENDING', 'RESOLVED', 'DISMISSED'], {
+    message: 'Trạng thái báo lỗi không hợp lệ.',
+  }),
+});
+
 export interface CreateAdminRouterOptions {
   adminStoryService: AdminStoryService;
   adminChapterService: AdminChapterService;
   adminMonetizationService: AdminMonetizationService;
+  adminDashboardService: AdminDashboardService;
+  reportService: ReportService;
 }
 
 export function createAdminRouter({
   adminStoryService,
   adminChapterService,
   adminMonetizationService,
+  adminDashboardService,
+  reportService,
 }: CreateAdminRouterOptions): Router {
   const router = Router();
   const singleImageUpload = createSingleImageUpload();
@@ -545,6 +568,40 @@ export function createAdminRouter({
       const query = adminCommentsQuerySchema.parse(req.query);
       const result = await adminMonetizationService.listComments(query);
       res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // ===========================================================================
+  // 5. Dashboard & Chapter Reports (V3)
+  // ===========================================================================
+
+  router.get('/dashboard', async (_req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await adminDashboardService.getDashboard();
+      res.status(200).json({ data });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/reports', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const query = adminReportsQuerySchema.parse(req.query);
+      const result = await reportService.listAdminReports(query);
+      res.status(200).json(result);
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.patch('/reports/:id', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { id } = uuidParamSchema.parse(req.params);
+      const { status } = updateReportStatusBodySchema.parse(req.body);
+      const data = await reportService.updateReportStatus(id, status);
+      res.status(200).json({ data });
     } catch (err) {
       next(err);
     }

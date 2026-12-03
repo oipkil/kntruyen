@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useTheme, type ThemeMode } from '../hooks/useTheme';
+import NotificationBell from './NotificationBell';
 
 const THEME_LABELS: Record<ThemeMode, string> = {
   system: 'Giao diện: Theo thiết bị',
@@ -83,6 +84,7 @@ export default function Header() {
         </form>
 
         <div className="flex items-center gap-2">
+          <NotificationBell />
           <button
             type="button"
             onClick={cycleTheme}

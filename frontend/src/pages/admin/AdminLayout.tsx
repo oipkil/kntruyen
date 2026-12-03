@@ -1,12 +1,14 @@
-import { BookOpen, DollarSign, MessageSquare, ShieldAlert, Tags } from 'lucide-react';
+import { BookOpen, DollarSign, Flag, LayoutDashboard, MessageSquare, ShieldAlert, Tags } from 'lucide-react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 
 const NAV_ITEMS = [
+  { to: '/admin/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/admin/stories', label: 'Truyện', icon: BookOpen },
   { to: '/admin/genres', label: 'Thể loại', icon: Tags },
   { to: '/admin/monetization', label: 'Doanh thu & Banner', icon: DollarSign },
   { to: '/admin/comments', label: 'Bình luận', icon: MessageSquare },
+  { to: '/admin/reports', label: 'Báo lỗi', icon: Flag },
 ];
 
 export default function AdminLayout() {

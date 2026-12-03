@@ -7,9 +7,11 @@ import { ReadingHistoryProvider } from './hooks/useReadingHistory';
 import { ThemeProvider } from './hooks/useTheme';
 import AdminChaptersPage from './pages/admin/AdminChaptersPage';
 import AdminCommentsPage from './pages/admin/AdminCommentsPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import AdminGenresPage from './pages/admin/AdminGenresPage';
 import AdminLayout from './pages/admin/AdminLayout';
 import AdminMonetizationPage from './pages/admin/AdminMonetizationPage';
+import AdminReportsPage from './pages/admin/AdminReportsPage';
 import AdminStoriesPage from './pages/admin/AdminStoriesPage';
 import AuthPage from './pages/AuthPage';
 import ChapterReaderPage from './pages/ChapterReaderPage';
@@ -33,12 +35,14 @@ export function AppRoutes() {
         <Route path="/register" element={<AuthPage initialMode="register" />} />
         <Route path="/auth" element={<AuthPage initialMode="login" />} />
         <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Navigate to="/admin/stories" replace />} />
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<AdminDashboardPage />} />
           <Route path="stories" element={<AdminStoriesPage />} />
           <Route path="stories/:storyId/chapters" element={<AdminChaptersPage />} />
           <Route path="genres" element={<AdminGenresPage />} />
           <Route path="monetization" element={<AdminMonetizationPage />} />
           <Route path="comments" element={<AdminCommentsPage />} />
+          <Route path="reports" element={<AdminReportsPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

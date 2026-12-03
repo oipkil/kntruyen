@@ -253,6 +253,8 @@ export function createPublicService(deps?: PublicServiceDeps) {
         status: story.status,
         isFeatured: story.isFeatured,
         totalViews: story.totalViews,
+        ratingAvg: story.ratingAvg ?? 0,
+        ratingCount: story.ratingCount ?? 0,
         lastChapterAt: toIsoOrNull(story.lastChapterAt),
         latestChapters: story.chapters.map((chapter) => ({
           id: chapter.id,
@@ -328,6 +330,8 @@ export function createPublicService(deps?: PublicServiceDeps) {
         status: story.status,
         isFeatured: story.isFeatured,
         totalViews: story.totalViews,
+        ratingAvg: story.ratingAvg ?? 0,
+        ratingCount: story.ratingCount ?? 0,
         lastChapterAt: toIsoOrNull(story.lastChapterAt),
         genres: story.storyGenres.map((sg) => ({
           id: sg.genre.id,

@@ -21,5 +21,5 @@
 | **T09B** | Polish Backend Security (`[M-03]` `trust proxy` + `req.ip` chống spoof `X-Forwarded-For` + FIFO cap `50_000` cho `viewDedupCache`) & Tests | `gemini-4-neon-medium` | 5 | T08 | `backend/`, `orchestration/handoff/T09B.md` | `DONE (98/100)` |
 | **T10** | V2 Backend: Bookmarks, `story_daily_views`, Ranking APIs (docs/13) | `gemini-4-neon-medium` | 6 | T09 | `backend/`, `orchestration/handoff/T10.md` | `DONE (98/100)` |
 | **T11** | V2 Frontend: Tủ truyện, nút Theo dõi, Xếp hạng (docs/13) | `gemini-4-hydrogen-medium` | 6 | T09 | `frontend/`, `orchestration/handoff/T11.md` | `DONE (98/100)` |
-| **T12** | V3 Backend: Chapter Reports, Story Ratings, Notifications Seen, Admin Dashboard (docs/14) | `gemini-4-neon-medium` | 7 | T10 | `backend/`, `orchestration/handoff/T12.md` | `IN_PROGRESS` |
-| **T13** | V3 Frontend: Report Modal, Notification Bell, Star Rating, Admin Dashboard/Reports, Chapter Pagination (docs/14) | `gemini-4-hydrogen-medium` | 7 | T11 | `frontend/`, `orchestration/handoff/T13.md` | `IN_PROGRESS` |
+| **T12** | V3 Backend: Chapter Reports, Story Ratings, Notifications Seen, Admin Dashboard (docs/14) | `gemini-4-neon-medium` | 7 | T10 | `backend/`, `orchestration/handoff/T12.md` | `DONE (98/100)` |
+| **T13** | V3 Frontend: Report Modal, Notification Bell, Star Rating, Admin Dashboard/Reports, Chapter Pagination (docs/14) | `gemini-4-hydrogen-medium` | 7 | T11 | `frontend/`, `orchestration/handoff/T13.md` | `DONE (98/100)` |

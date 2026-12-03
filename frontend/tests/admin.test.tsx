@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AppRoutes } from '../src/App';
 import { AuthProvider } from '../src/hooks/useAuth';
+import { BookmarksProvider } from '../src/hooks/useBookmarks';
 import { PublicConfigProvider } from '../src/hooks/usePublicConfig';
 import { ReadingHistoryProvider } from '../src/hooks/useReadingHistory';
 import { ThemeProvider } from '../src/hooks/useTheme';
@@ -38,9 +39,11 @@ function renderAdminRoutes(initialPath: string) {
       <ThemeProvider>
         <AuthProvider>
           <ReadingHistoryProvider>
-            <PublicConfigProvider>
-              <MemoryRouter initialEntries={[initialPath]}>{children}</MemoryRouter>
-            </PublicConfigProvider>
+            <BookmarksProvider>
+              <PublicConfigProvider>
+                <MemoryRouter initialEntries={[initialPath]}>{children}</MemoryRouter>
+              </PublicConfigProvider>
+            </BookmarksProvider>
           </ReadingHistoryProvider>
         </AuthProvider>
       </ThemeProvider>

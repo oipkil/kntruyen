@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { BookOpen, Eye, Heart, ListOrdered, Play, User } from 'lucide-react';
+import { BookOpen, ChevronLeft, ChevronRight, Eye, Heart, ListOrdered, Play, Search, User } from 'lucide-react';
 import BookmarkButton from '../components/BookmarkButton';
 import DonateModal from '../components/DonateModal';
+import StarRating from '../components/StarRating';
 import { formatViews } from '../components/StoryCard';
 import { usePublicConfig } from '../hooks/usePublicConfig';
 import { useReadingHistory } from '../hooks/useReadingHistory';
@@ -10,6 +11,8 @@ import { useSponsorCooldown } from '../hooks/useSponsorCooldown';
 import { ApiError, apiClient } from '../services/apiClient';
 import type { ApiResponse, StoryDetailDto } from '../types/api';
 import NotFoundPage from './NotFoundPage';
+
+const CHAPTERS_PER_PAGE = 30;
 
 export default function StoryDetailPage() {
   const { slug } = useParams<{ slug: string }>();
@@ -23,6 +26,8 @@ export default function StoryDetailPage() {
   const [notFound, setNotFound] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
   const [donateOpen, setDonateOpen] = useState<boolean>(false);
+  const [chapterQuery, setChapterQuery] = useState<string>('');
+  const [currentPage, setCurrentPage] = useState<number>(1);
 
   useEffect(() => {
     if (!slug) {
@@ -35,6 +40,8 @@ export default function StoryDetailPage() {
     setIsLoading(true);
     setNotFound(false);
     setError(null);
+    setChapterQuery('');
+    setCurrentPage(1);
 
     apiClient
       .get<ApiResponse<StoryDetailDto>>(`/stories/${slug}`, { skipAuth: true })
@@ -62,6 +69,34 @@ export default function StoryDetailPage() {
     };
   }, [slug]);
 
+  const chapters = useMemo(() => story?.chapters ?? [], [story]);
+  const showChapterPagination = chapters.length > CHAPTERS_PER_PAGE;
+
+  const filteredChapters = useMemo(() => {
+    const trimmed = chapterQuery.trim().toLowerCase();
+    if (!trimmed || !showChapterPagination) {
+      return chapters;
+    }
+    return chapters.filter(
+      (ch) =>
+        String(ch.chapterNumber).includes(trimmed) ||
+        (ch.title ?? '').toLowerCase().includes(trimmed),
+    );
+  }, [chapters, chapterQuery, showChapterPagination]);
+
+  const totalChapterPages = showChapterPagination
+    ? Math.max(1, Math.ceil(filteredChapters.length / CHAPTERS_PER_PAGE))
+    : 1;
+  const safePage = Math.min(currentPage, totalChapterPages);
+
+  const displayedChapters = useMemo(() => {
+    if (!showChapterPagination) {
+      return filteredChapters;
+    }
+    const start = (safePage - 1) * CHAPTERS_PER_PAGE;
+    return filteredChapters.slice(start, start + CHAPTERS_PER_PAGE);
+  }, [filteredChapters, safePage, showChapterPagination]);
+
   if (isLoading) {
     return (
       <div className="space-y-6">
@@ -88,7 +123,6 @@ export default function StoryDetailPage() {
 
   const storyHistory = getStoryHistory(story.id);
   const readChapterIds = new Set(storyHistory?.readChapterIds ?? []);
-  const chapters = story.chapters;
   const latestChapter = chapters[0];
   const firstChapter = chapters.length > 0 ? chapters[chapters.length - 1] : undefined;
 
@@ -179,6 +213,12 @@ export default function StoryDetailPage() {
               </p>
             )}
 
+            <StarRating
+              storyId={story.id}
+              initialAvg={story.ratingAvg ?? 0}
+              initialCount={story.ratingCount ?? 0}
+            />
+
             <div className="flex flex-wrap items-center gap-3 pt-1">
               {chapters.length === 0 ? (
                 <button
@@ -253,53 +293,122 @@ export default function StoryDetailPage() {
       </section>
 
       <section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:p-6 dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="flex items-center gap-2 font-display text-lg font-bold text-zinc-900 dark:text-white">
             <ListOrdered className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
             <span>Danh sách chương ({chapters.length})</span>
           </h2>
+
+          {showChapterPagination && (
+            <div className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+              <input
+                type="search"
+                value={chapterQuery}
+                onChange={(e) => {
+                  setChapterQuery(e.target.value);
+                  setCurrentPage(1);
+                }}
+                placeholder="Tìm số chương..."
+                aria-label="Tìm số chương"
+                className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-1.5 pr-3 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+              />
+            </div>
+          )}
         </div>
 
         {chapters.length === 0 ? (
           <p className="py-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
             Truyện đang cập nhật chương mới.
           </p>
+        ) : displayedChapters.length === 0 ? (
+          <p className="py-6 text-center text-sm text-zinc-500 dark:text-zinc-400">
+            Không tìm thấy chương phù hợp với &ldquo;{chapterQuery.trim()}&rdquo;.
+          </p>
         ) : (
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {chapters.map((ch) => {
-              const isRead = readChapterIds.has(ch.id);
-              return (
-                <li key={ch.id}>
-                  <Link
-                    to={`/stories/${story.slug}/chapters/${ch.chapterNumber}`}
-                    data-read={isRead ? 'true' : 'false'}
-                    className={`flex items-center justify-between gap-4 rounded-xl border px-3.5 py-2.5 text-sm transition hover:border-emerald-500/50 hover:bg-emerald-50/50 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/20 ${
-                      isRead
-                        ? 'border-zinc-100 bg-zinc-50/50 text-zinc-400 opacity-60 dark:border-zinc-800/60 dark:bg-zinc-900/40 dark:text-zinc-500'
-                        : 'border-zinc-200/80 bg-white font-semibold text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
-                    }`}
-                  >
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="shrink-0">Chương {ch.chapterNumber}</span>
-                      {ch.title && (
-                        <span className="truncate text-xs text-slate-500 dark:text-slate-400">
-                          — {ch.title}
-                        </span>
-                      )}
-                      {isRead && (
-                        <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
-                          Đã đọc
-                        </span>
-                      )}
-                    </div>
-                    <span className="shrink-0 text-xs text-slate-400">
-                      {formatViews(ch.viewCount)} lượt xem
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {displayedChapters.map((ch) => {
+                const isRead = readChapterIds.has(ch.id);
+                return (
+                  <li key={ch.id}>
+                    <Link
+                      to={`/stories/${story.slug}/chapters/${ch.chapterNumber}`}
+                      data-read={isRead ? 'true' : 'false'}
+                      className={`flex items-center justify-between gap-4 rounded-xl border px-3.5 py-2.5 text-sm transition hover:border-emerald-500/50 hover:bg-emerald-50/50 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/20 ${
+                        isRead
+                          ? 'border-zinc-100 bg-zinc-50/50 text-zinc-400 opacity-60 dark:border-zinc-800/60 dark:bg-zinc-900/40 dark:text-zinc-500'
+                          : 'border-zinc-200/80 bg-white font-semibold text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
+                      }`}
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span className="shrink-0">Chương {ch.chapterNumber}</span>
+                        {ch.title && (
+                          <span className="truncate text-xs text-slate-500 dark:text-slate-400">
+                            — {ch.title}
+                          </span>
+                        )}
+                        {isRead && (
+                          <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                            Đã đọc
+                          </span>
+                        )}
+                      </div>
+                      <span className="shrink-0 text-xs text-slate-400">
+                        {formatViews(ch.viewCount)} lượt xem
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {showChapterPagination && totalChapterPages > 1 && (
+              <nav
+                aria-label="Phân trang danh sách chương"
+                className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-100 pt-4 dark:border-zinc-800"
+              >
+                <button
+                  type="button"
+                  disabled={safePage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                  className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                  <span>Trang trước</span>
+                </button>
+
+                <div className="flex flex-wrap items-center gap-1">
+                  {Array.from({ length: totalChapterPages }, (_, i) => i + 1).map((pageNum) => (
+                    <button
+                      key={pageNum}
+                      type="button"
+                      onClick={() => setCurrentPage(pageNum)}
+                      aria-label={`Trang ${pageNum}`}
+                      aria-current={pageNum === safePage ? 'page' : undefined}
+                      className={`h-8 min-w-8 rounded-full px-2.5 text-xs font-bold transition ${
+                        pageNum === safePage
+                          ? 'bg-emerald-500 text-zinc-950 shadow-xs'
+                          : 'border border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  ))}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={safePage >= totalChapterPages}
+                  onClick={() => setCurrentPage((p) => Math.min(totalChapterPages, p + 1))}
+                  className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-3.5 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-zinc-100 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  <span>Trang sau</span>
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+              </nav>
+            )}
+          </>
         )}
       </section>
 

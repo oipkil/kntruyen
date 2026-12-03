@@ -1,6 +1,8 @@
 export type UserRole = 'USER' | 'ADMIN';
 export type StoryStatus = 'ONGOING' | 'COMPLETED' | 'HIDDEN';
 export type BannerPosition = 'HOME_TOP' | 'CHAPTER_END';
+export type ReportReason = 'BROKEN_IMAGE' | 'WRONG_ORDER' | 'MISSING_PAGES' | 'OTHER';
+export type ReportStatus = 'PENDING' | 'RESOLVED' | 'DISMISSED';
 
 export interface ApiErrorResponse {
   error: {
@@ -38,6 +40,7 @@ export interface AuthUserDto {
   email: string;
   displayName: string;
   role: UserRole;
+  notificationsSeenAt?: string | null;
 }
 
 export interface AuthResponseDto {
@@ -61,6 +64,8 @@ export interface StorySummaryDto {
   status: StoryStatus;
   isFeatured: boolean;
   totalViews: number;
+  ratingAvg?: number;
+  ratingCount?: number;
   lastChapterAt: string | null;
   latestChapters: Array<{
     id: string;
@@ -212,4 +217,55 @@ export type RankingPeriod = 'day' | 'week' | 'month';
 
 export interface RankedStoryDto extends StorySummaryDto {
   rankViews: number;
+}
+
+export interface ChapterReportDto {
+  id: string;
+  chapterId: string;
+  userId: string;
+  reason: ReportReason;
+  description: string | null;
+  status: ReportStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminChapterReportDto extends ChapterReportDto {
+  user?: {
+    id: string;
+    displayName: string;
+    email: string;
+  };
+  chapter?: {
+    id: string;
+    chapterNumber: number;
+    title: string | null;
+    storyId: string;
+    story?: {
+      id: string;
+      title: string;
+      slug: string;
+    };
+  };
+}
+
+export interface StoryRatingDto {
+  ratingAvg: number;
+  ratingCount: number;
+  userScore: number | null;
+}
+
+export interface AdminDashboardDto {
+  counts: {
+    stories: number;
+    chapters: number;
+    comments: number;
+    pendingReports: number;
+    totalViews: number;
+  };
+  dailyViews: Array<{
+    day: string;
+    views: number;
+  }>;
+  topStories: StorySummaryDto[];
 }

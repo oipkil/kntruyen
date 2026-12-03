@@ -12,7 +12,9 @@ import { createRankingRouter } from './routes/rankingRoutes.js';
 import { createCommentRouter } from './routes/commentRoutes.js';
 import { createHistoryRouter } from './routes/historyRoutes.js';
 import { createPublicRouter } from './routes/publicRoutes.js';
+import { createReportRouter } from './routes/reportRoutes.js';
 import { createAdminChapterService } from './services/adminChapterService.js';
+import { createAdminDashboardService } from './services/adminDashboardService.js';
 import { createAdminMonetizationService } from './services/adminMonetizationService.js';
 import { createAdminStoryService } from './services/adminStoryService.js';
 import { createAuthService } from './services/authService.js';
@@ -21,6 +23,8 @@ import { createRankingService } from './services/rankingService.js';
 import { createCommentService } from './services/commentService.js';
 import { createHistoryService } from './services/historyService.js';
 import { createPublicService } from './services/publicService.js';
+import { createRatingService } from './services/ratingService.js';
+import { createReportService } from './services/reportService.js';
 
 export interface CreateAppOptions {
   uploadDir?: string;
@@ -99,7 +103,10 @@ export function createApp(options?: CreateAppOptions): Express {
     res.json({ status: 'ok' });
   });
 
-  const authService = createAuthService({ prisma: options?.prismaClient });
+  const authService = createAuthService({
+    prisma: options?.prismaClient,
+    now: options?.now,
+  });
   const publicService = createPublicService({
     prisma: options?.prismaClient,
     viewDedupCache: options?.viewDedupCache,
@@ -113,6 +120,17 @@ export function createApp(options?: CreateAppOptions): Express {
     now: options?.now,
   });
   const commentService = createCommentService({
+    prisma: options?.prismaClient,
+    now: options?.now,
+  });
+  const reportService = createReportService({
+    prisma: options?.prismaClient,
+    now: options?.now,
+  });
+  const ratingService = createRatingService({
+    prisma: options?.prismaClient,
+  });
+  const adminDashboardService = createAdminDashboardService({
     prisma: options?.prismaClient,
     now: options?.now,
   });
@@ -142,12 +160,15 @@ export function createApp(options?: CreateAppOptions): Express {
   app.use('/api/bookmarks', createBookmarkRouter({ bookmarkService }));
   app.use('/api/ranking', createRankingRouter({ rankingService }));
   app.use('/api', createCommentRouter({ commentService }));
+  app.use('/api', createReportRouter({ reportService, ratingService, authService }));
   app.use(
     '/api/admin',
     createAdminRouter({
       adminStoryService,
       adminChapterService,
       adminMonetizationService,
+      adminDashboardService,
+      reportService,
     }),
   );
 
