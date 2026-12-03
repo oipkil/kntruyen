@@ -27,3 +27,5 @@
 | T15 | Frontend V4A: Reply/Like UI, Reader modes, Related stories, Admin Users & Translator UI | `gemini-4-hydrogen-medium` | Wave 8 | `DONE` |
 | T16 | Backend V4B: Google OAuth, SMTP Reset Password, Cloudflare R2 fallback, Donate Webhook & Leaderboard | `gemini-4-neon-medium` | Wave 9 | `DONE` |
 | T17 | Frontend V4B: Google Login, Forgot/Reset Password pages, Top Donate Leaderboard | `gemini-4-hydrogen-medium` | Wave 9 | `DONE` |
+| T18 | Frontend Rebrand: Đổi tên hiển thị trên web từ `WedTruyen` sang `KNTruyen` | `gemini-4-hydrogen-medium` | Wave 10 | `DONE` |
+| T19 | Backend Rebrand: Đổi tên thương hiệu SEO, Email & Donate mặc định sang `KNTruyen` | `gemini-4-neon-medium` | Wave 10 | `DONE` |

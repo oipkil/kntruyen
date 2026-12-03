@@ -32,7 +32,7 @@ export function injectStoryOgTags(html: string, meta: StoryMetaDto): string {
   }
 
   let output = html;
-  const titleTag = `<title>${safeTitle} | WedTruyen</title>`;
+  const titleTag = `<title>${safeTitle} | KNTruyen</title>`;
   if (/<title>[\s\S]*?<\/title>/i.test(output)) {
     output = output.replace(/<title>[\s\S]*?<\/title>/i, titleTag);
   } else {

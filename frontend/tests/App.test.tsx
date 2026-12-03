@@ -33,7 +33,7 @@ describe('App', () => {
     });
 
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'WedTruyen' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'KNTruyen' })).toBeInTheDocument();
     await waitFor(() => {
       expect(screen.getByText('Mới cập nhật')).toBeInTheDocument();
     });

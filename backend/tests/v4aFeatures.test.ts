@@ -688,7 +688,7 @@ describe('V4A Backend Features (TC-053..TC-057)', () => {
   const tempDistDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wedtruyen-seo-'));
   fs.writeFileSync(
     path.join(tempDistDir, 'index.html'),
-    '<!doctype html><html><head><title>WedTruyen</title></head><body><div id="root"></div></body></html>',
+    '<!doctype html><html><head><title>KNTruyen</title></head><body><div id="root"></div></body></html>',
     'utf8',
   );
 
@@ -964,7 +964,7 @@ describe('V4A Backend Features (TC-053..TC-057)', () => {
     expect(htmlRes.status).toBe(200);
     expect(htmlRes.headers['content-type']).toContain('text/html');
     expect(htmlRes.text).toContain(
-      '<title>Đấu Phá &quot;Thương Khung&quot; &lt;VIP&gt; | WedTruyen</title>',
+      '<title>Đấu Phá &quot;Thương Khung&quot; &lt;VIP&gt; | KNTruyen</title>',
     );
     expect(htmlRes.text).toContain(
       '<meta property="og:title" content="Đấu Phá &quot;Thương Khung&quot; &lt;VIP&gt;" />',

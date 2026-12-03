@@ -140,7 +140,7 @@ const updateSiteConfigBodySchema = z
     vietqrBankId: z.string().trim().max(50).default(''),
     vietqrAccountNo: z.string().trim().max(100).default(''),
     vietqrAccountName: z.string().trim().max(150).default(''),
-    vietqrDefaultMessage: z.string().trim().max(100).default('Ung ho WedTruyen'),
+    vietqrDefaultMessage: z.string().trim().max(100).default('Ung ho KNTruyen'),
     vietqrThankYouText: z.string().trim().max(255).default('Cảm ơn bạn đã ủng hộ nhóm dịch!'),
     sponsorEnabled: z.boolean(),
     sponsorUrls: z.array(httpUrlSchema).max(50).default([]),

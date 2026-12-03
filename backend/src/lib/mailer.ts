@@ -54,9 +54,9 @@ function resolveFromAddress(env: NodeJS.ProcessEnv): string {
   }
   const user = getTrimmedEnv(env, 'SMTP_USER');
   if (user.length > 0) {
-    return `WedTruyen <${user}>`;
+    return `KNTruyen <${user}>`;
   }
-  return 'WedTruyen <no-reply@wedtruyen.local>';
+  return 'KNTruyen <no-reply@wedtruyen.local>';
 }
 
 function extractMessageId(result: unknown): string | undefined {
@@ -127,11 +127,11 @@ export function createMailer(deps?: MailerDeps): MailerService {
   }
 
   async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<SendMailResult> {
-    const subject = '[WedTruyen] Yêu cầu đặt lại mật khẩu';
+    const subject = '[KNTruyen] Yêu cầu đặt lại mật khẩu';
     const text = [
       'Xin chào,',
       '',
-      'Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản WedTruyen của bạn.',
+      'Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản KNTruyen của bạn.',
       `Vui lòng truy cập đường dẫn sau để đặt mật khẩu mới (có hiệu lực trong 15 phút):`,
       resetUrl,
       '',
@@ -140,7 +140,7 @@ export function createMailer(deps?: MailerDeps): MailerService {
 
     const html = [
       '<p>Xin chào,</p>',
-      '<p>Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản WedTruyen của bạn.</p>',
+      '<p>Chúng tôi nhận được yêu cầu đặt lại mật khẩu cho tài khoản KNTruyen của bạn.</p>',
       `<p><a href="${resetUrl}">Nhấn vào đây để đặt lại mật khẩu</a> (liên kết có hiệu lực trong 15 phút).</p>`,
       '<p>Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.</p>',
     ].join('');

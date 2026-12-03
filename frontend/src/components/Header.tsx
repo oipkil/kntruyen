@@ -50,12 +50,12 @@ export default function Header() {
         >
           <img
             src="/logo.webp"
-            alt="WedTruyen logo"
+            alt="KNTruyen logo"
             width={36}
             height={36}
             className="h-9 w-9 rounded-lg object-cover ring-2 ring-emerald-500/80 shadow-xs transition-transform group-hover:-rotate-3"
           />
-          <span className="font-display">WedTruyen</span>
+          <span className="font-display">KNTruyen</span>
         </Link>
 
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">

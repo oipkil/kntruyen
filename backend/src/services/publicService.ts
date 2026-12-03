@@ -57,7 +57,7 @@ function toIsoOrNull(date: Date | null | undefined): string | null {
 function buildMetaDescription(title: string, description: string | null): string {
   const cleaned = description ? description.replace(/\s+/g, ' ').trim() : '';
   if (cleaned.length === 0) {
-    return `Đọc truyện ${title} miễn phí tại WedTruyen.`;
+    return `Đọc truyện ${title} miễn phí tại KNTruyen.`;
   }
   return cleaned.length > 200 ? `${cleaned.slice(0, 197)}...` : cleaned;
 }
@@ -200,7 +200,7 @@ export function createPublicService(deps?: PublicServiceDeps) {
           bankId: config?.vietqrBankId ?? '',
           accountNo: config?.vietqrAccountNo ?? '',
           accountName: config?.vietqrAccountName ?? '',
-          defaultMessage: config?.vietqrDefaultMessage ?? 'Ung ho WedTruyen',
+          defaultMessage: config?.vietqrDefaultMessage ?? 'Ung ho KNTruyen',
           thankYouText: config?.vietqrThankYouText ?? 'Cảm ơn bạn đã ủng hộ nhóm dịch!',
         },
         sponsor: {

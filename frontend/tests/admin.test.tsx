@@ -125,7 +125,7 @@ describe('Admin CMS (/admin/*)', () => {
     });
 
     renderAdminRoutes('/admin/stories');
-    expect(await screen.findByText('Quản trị WedTruyen CMS')).toBeInTheDocument();
+    expect(await screen.findByText('Quản trị KNTruyen CMS')).toBeInTheDocument();
     expect(screen.getByText('Thêm truyện mới')).toBeInTheDocument();
   });
 

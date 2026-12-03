@@ -58,7 +58,7 @@ export default function ResetPasswordPage() {
           </div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">Đặt lại mật khẩu</h1>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Tạo mật khẩu mới cho tài khoản WedTruyen của bạn.
+            Tạo mật khẩu mới cho tài khoản KNTruyen của bạn.
           </p>
         </div>
 

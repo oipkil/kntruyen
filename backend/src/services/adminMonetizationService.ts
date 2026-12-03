@@ -104,7 +104,7 @@ export function createAdminMonetizationService(deps?: AdminMonetizationServiceDe
         vietqrBankId: config?.vietqrBankId ?? '',
         vietqrAccountNo: config?.vietqrAccountNo ?? '',
         vietqrAccountName: config?.vietqrAccountName ?? '',
-        vietqrDefaultMessage: config?.vietqrDefaultMessage ?? 'Ung ho WedTruyen',
+        vietqrDefaultMessage: config?.vietqrDefaultMessage ?? 'Ung ho KNTruyen',
         vietqrThankYouText: config?.vietqrThankYouText ?? 'Cảm ơn bạn đã ủng hộ nhóm dịch!',
         sponsorEnabled: config?.sponsorEnabled ?? false,
         sponsorUrls: parseSponsorUrls(config?.sponsorUrls),

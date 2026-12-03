@@ -197,7 +197,7 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
             <BookOpen className="h-6 w-6" />
           </div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-            {mode === 'login' ? 'Đăng nhập WedTruyen' : 'Tạo tài khoản mới'}
+            {mode === 'login' ? 'Đăng nhập KNTruyen' : 'Tạo tài khoản mới'}
           </h1>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Đồng bộ lịch sử đọc xuyên thiết bị và tham gia bình luận.

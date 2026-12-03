@@ -93,7 +93,7 @@ export default function AdminLayout() {
       <div className="flex flex-col gap-4 border-b border-slate-200 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800">
         <div>
           <h1 className="text-xl font-bold text-slate-900 dark:text-white">
-            {isTranslator ? 'Quản lý Truyện — Nhóm dịch' : 'Quản trị WedTruyen CMS'}
+            {isTranslator ? 'Quản lý Truyện — Nhóm dịch' : 'Quản trị KNTruyen CMS'}
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Đăng nhập với quyền {isTranslator ? 'Nhóm dịch (TRANSLATOR)' : 'ADMIN'} ({user.displayName})

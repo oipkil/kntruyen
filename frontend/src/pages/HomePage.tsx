@@ -78,7 +78,7 @@ export default function HomePage() {
             </div>
 
             <h1 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
-              WedTruyen
+              KNTruyen
             </h1>
 
             {spotlightStory ? (
