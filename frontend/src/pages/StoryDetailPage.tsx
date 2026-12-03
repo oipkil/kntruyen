@@ -311,7 +311,7 @@ export default function StoryDetailPage() {
                 }}
                 placeholder="Tìm số chương..."
                 aria-label="Tìm số chương"
-                className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-1.5 pr-3 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+                className="w-full rounded-full border border-zinc-200 bg-zinc-50 py-1.5 pr-3 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:focus:bg-zinc-900"
               />
             </div>
           )}
@@ -337,24 +337,24 @@ export default function StoryDetailPage() {
                       data-read={isRead ? 'true' : 'false'}
                       className={`flex items-center justify-between gap-4 rounded-xl border px-3.5 py-2.5 text-sm transition hover:border-emerald-500/50 hover:bg-emerald-50/50 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/20 ${
                         isRead
-                          ? 'border-zinc-100 bg-zinc-50/50 text-zinc-400 opacity-60 dark:border-zinc-800/60 dark:bg-zinc-900/40 dark:text-zinc-500'
-                          : 'border-zinc-200/80 bg-white font-semibold text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200'
+                          ? 'border-zinc-100 bg-zinc-50/60 text-zinc-500 opacity-75 dark:border-zinc-800/70 dark:bg-zinc-900/50 dark:text-zinc-400'
+                          : 'border-zinc-200/80 bg-white font-semibold text-zinc-800 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100'
                       }`}
                     >
                       <div className="flex min-w-0 items-center gap-2">
                         <span className="shrink-0">Chương {ch.chapterNumber}</span>
                         {ch.title && (
-                          <span className="truncate text-xs text-slate-500 dark:text-slate-400">
+                          <span className="truncate text-xs text-zinc-500 dark:text-zinc-400">
                             — {ch.title}
                           </span>
                         )}
                         {isRead && (
-                          <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                          <span className="rounded bg-zinc-200 px-1.5 py-0.5 text-[10px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
                             Đã đọc
                           </span>
                         )}
                       </div>
-                      <span className="shrink-0 text-xs text-slate-400">
+                      <span className="shrink-0 text-xs text-zinc-500 dark:text-zinc-400">
                         {formatViews(ch.viewCount)} lượt xem
                       </span>
                     </Link>

@@ -117,24 +117,24 @@ export default function SearchPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 dark:border-slate-800 dark:bg-slate-900">
+      <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
         <div className="flex items-center gap-2">
-          <Filter className="h-5 w-5 text-indigo-600 dark:text-indigo-400" />
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white">
+          <Filter className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+          <h1 className="font-display text-xl font-bold text-zinc-900 dark:text-white">
             Tìm kiếm & Lọc truyện
           </h1>
         </div>
 
         <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
           <div className="relative md:col-span-2">
-            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               type="search"
               value={keywordInput}
               onChange={(e) => setKeywordInput(e.target.value)}
               placeholder="Nhập tên truyện, tác giả (có dấu hoặc không dấu)..."
               aria-label="Từ khoá tìm kiếm"
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2 pr-3 pl-9 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-zinc-300 bg-zinc-50 py-2 pr-3 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:bg-zinc-900"
             />
           </div>
 
@@ -142,7 +142,7 @@ export default function SearchPage() {
             value={genre}
             onChange={(e) => updateParams({ genre: e.target.value, page: '1' })}
             aria-label="Lọc theo thể loại"
-            className="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+            className="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
           >
             <option value="">Tất cả thể loại</option>
             {genres.map((item) => (
@@ -157,7 +157,7 @@ export default function SearchPage() {
               value={status}
               onChange={(e) => updateParams({ status: e.target.value, page: '1' })}
               aria-label="Lọc theo trạng thái"
-              className="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
             >
               <option value="">Mọi trạng thái</option>
               <option value="ONGOING">Đang ra</option>
@@ -168,7 +168,7 @@ export default function SearchPage() {
               value={sort}
               onChange={(e) => updateParams({ sort: e.target.value, page: '1' })}
               aria-label="Sắp xếp"
-              className="rounded-xl border border-slate-300 bg-slate-50 px-2.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
             >
               <option value="latest">Mới cập nhật</option>
               <option value="views">Xem nhiều</option>
