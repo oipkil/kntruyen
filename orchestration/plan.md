@@ -23,3 +23,5 @@
 | **T11** | V2 Frontend: Tủ truyện, nút Theo dõi, Xếp hạng (docs/13) | `gemini-4-hydrogen-medium` | 6 | T09 | `frontend/`, `orchestration/handoff/T11.md` | `DONE (98/100)` |
 | **T12** | V3 Backend: Chapter Reports, Story Ratings, Notifications Seen, Admin Dashboard (docs/14) | `gemini-4-neon-medium` | 7 | T10 | `backend/`, `orchestration/handoff/T12.md` | `DONE (98/100)` |
 | **T13** | V3 Frontend: Report Modal, Notification Bell, Star Rating, Admin Dashboard/Reports, Chapter Pagination (docs/14) | `gemini-4-hydrogen-medium` | 7 | T11 | `frontend/`, `orchestration/handoff/T13.md` | `DONE (98/100)` |
+| T14 | Backend V4A: Reply/Like comment, Related stories, Translator RBAC, SEO OG meta | `gemini-4-neon-medium` | Wave 8 | `IN_PROGRESS` |
+| T15 | Frontend V4A: Reply/Like UI, Reader modes, Related stories, Admin Users & Translator UI | `gemini-4-hydrogen-medium` | Wave 8 | `IN_PROGRESS` |
