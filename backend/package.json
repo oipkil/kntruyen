@@ -15,6 +15,7 @@
     "prisma:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1184.0",
     "@prisma/client": "^6.5.0",
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.5",
@@ -24,6 +25,7 @@
     "helmet": "^8.1.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
+    "nodemailer": "^10.6.3",
     "sharp": "^0.35.6",
     "zod": "^4.6.7"
   },
@@ -35,6 +37,7 @@
     "@types/jsonwebtoken": "^9.0.10",
     "@types/multer": "^2.3.0",
     "@types/node": "^22.13.10",
+    "@types/nodemailer": "^8.0.2",
     "@types/supertest": "^6.0.2",
     "eslint": "^9.22.0",
     "prisma": "^6.5.0",
