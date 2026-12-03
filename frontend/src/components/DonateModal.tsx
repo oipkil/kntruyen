@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Copy, Heart, QrCode, X } from 'lucide-react';
+import DonationLeaderboard from './DonationLeaderboard';
 import type { PublicConfigDto } from '../types/api';
 
 const QUICK_AMOUNTS = [
@@ -71,6 +72,7 @@ export default function DonateModal({
   const [message, setMessage] = useState<string>(defaultMsg);
   const [qrError, setQrError] = useState<boolean>(false);
   const [copiedField, setCopiedField] = useState<'account' | 'message' | null>(null);
+  const [activeTab, setActiveTab] = useState<'qr' | 'leaderboard'>('qr');
 
   useEffect(() => {
     setMessage(defaultMsg);
@@ -183,6 +185,38 @@ export default function DonateModal({
           </div>
         </div>
 
+        <div className="mb-4 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'qr'}
+            onClick={() => setActiveTab('qr')}
+            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+              activeTab === 'qr'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            Chuyển khoản VietQR
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'leaderboard'}
+            onClick={() => setActiveTab('leaderboard')}
+            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+              activeTab === 'leaderboard'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+                : 'text-slate-600 dark:text-slate-400'
+            }`}
+          >
+            Top Ủng Hộ
+          </button>
+        </div>
+
+        {activeTab === 'leaderboard' ? (
+          <DonationLeaderboard compact />
+        ) : (
         <div className="space-y-4">
           <div className="space-y-2">
             <span className="block text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
@@ -329,6 +363,7 @@ export default function DonateModal({
             </div>
           </div>
         </div>
+        )}
       </div>
     </div>
   );

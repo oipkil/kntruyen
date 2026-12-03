@@ -23,6 +23,7 @@ export interface AuthUserDto {
   email: string;
   displayName: string;
   role: UserRole;
+  avatarUrl?: string | null;
   notificationsSeenAt?: string | null;
 }
 
@@ -275,5 +276,28 @@ export interface AdminDashboardDto {
     views: number;
   }>;
   topStories: StorySummaryDto[];
+}
+
+export interface DonationDto {
+  id: string;
+  userId: string | null;
+  donorName: string;
+  amount: number;
+  message: string | null;
+  provider: string;
+  externalTxId: string;
+  createdAt: string;
+}
+
+export interface TopDonorDto {
+  donorName: string;
+  totalAmount: number;
+  donationCount: number;
+  lastDonatedAt: string;
+}
+
+export interface DonationLeaderboardDto {
+  topDonors: TopDonorDto[];
+  recentDonations: DonationDto[];
 }
 

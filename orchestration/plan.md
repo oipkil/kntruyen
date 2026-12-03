@@ -25,5 +25,5 @@
 | **T13** | V3 Frontend: Report Modal, Notification Bell, Star Rating, Admin Dashboard/Reports, Chapter Pagination (docs/14) | `gemini-4-hydrogen-medium` | 7 | T11 | `frontend/`, `orchestration/handoff/T13.md` | `DONE (98/100)` |
 | T14 | Backend V4A: Reply/Like comment, Related stories, Translator RBAC, SEO OG meta | `gemini-4-neon-medium` | Wave 8 | `DONE` |
 | T15 | Frontend V4A: Reply/Like UI, Reader modes, Related stories, Admin Users & Translator UI | `gemini-4-hydrogen-medium` | Wave 8 | `DONE` |
-| T16 | Backend V4B: Google OAuth, SMTP Reset Password, Cloudflare R2 fallback, Donate Webhook & Leaderboard | `gemini-4-neon-medium` | Wave 9 | `IN_PROGRESS` |
-| T17 | Frontend V4B: Google Login, Forgot/Reset Password pages, Top Donate Leaderboard | `gemini-4-hydrogen-medium` | Wave 9 | `IN_PROGRESS` |
+| T16 | Backend V4B: Google OAuth, SMTP Reset Password, Cloudflare R2 fallback, Donate Webhook & Leaderboard | `gemini-4-neon-medium` | Wave 9 | `DONE` |
+| T17 | Frontend V4B: Google Login, Forgot/Reset Password pages, Top Donate Leaderboard | `gemini-4-hydrogen-medium` | Wave 9 | `DONE` |

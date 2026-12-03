@@ -4,11 +4,13 @@ import type { RateLimitRequestHandler } from 'express-rate-limit';
 import helmet from 'helmet';
 import type { PrismaClient } from '@prisma/client';
 import { getUploadRoot } from './lib/imageProcessor.js';
+import type { MailerService } from './lib/mailer.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import { createSeoMiddleware } from './middlewares/seoMiddleware.js';
 import { createAdminRouter } from './routes/adminRoutes.js';
 import { createAuthRouter } from './routes/authRoutes.js';
 import { createBookmarkRouter } from './routes/bookmarkRoutes.js';
+import { createDonationRouter } from './routes/donationRoutes.js';
 import { createRankingRouter } from './routes/rankingRoutes.js';
 import { createCommentRouter } from './routes/commentRoutes.js';
 import { createHistoryRouter } from './routes/historyRoutes.js';
@@ -19,8 +21,9 @@ import { createAdminDashboardService } from './services/adminDashboardService.js
 import { createAdminMonetizationService } from './services/adminMonetizationService.js';
 import { createAdminStoryService } from './services/adminStoryService.js';
 import { createAdminUserService } from './services/adminUserService.js';
-import { createAuthService } from './services/authService.js';
+import { createAuthService, type GoogleIdTokenVerifier } from './services/authService.js';
 import { createBookmarkService } from './services/bookmarkService.js';
+import { createDonationService } from './services/donationService.js';
 import { createRankingService } from './services/rankingService.js';
 import { createCommentService } from './services/commentService.js';
 import { createHistoryService } from './services/historyService.js';
@@ -37,6 +40,10 @@ export interface CreateAppOptions {
   maxViewCacheSize?: number;
   trustProxy?: boolean | number | string;
   now?: () => number;
+  mailer?: MailerService;
+  googleTokenVerifier?: GoogleIdTokenVerifier;
+  googleClientId?: string;
+  donateWebhookSecret?: string;
 }
 
 export function resolveTrustProxy(
@@ -109,6 +116,14 @@ export function createApp(options?: CreateAppOptions): Express {
   const authService = createAuthService({
     prisma: options?.prismaClient,
     now: options?.now,
+    mailer: options?.mailer,
+    googleTokenVerifier: options?.googleTokenVerifier,
+    googleClientId: options?.googleClientId,
+  });
+  const donationService = createDonationService({
+    prisma: options?.prismaClient,
+    webhookSecret: options?.donateWebhookSecret,
+    now: options?.now,
   });
   const publicService = createPublicService({
     prisma: options?.prismaClient,
@@ -162,6 +177,7 @@ export function createApp(options?: CreateAppOptions): Express {
     }),
   );
   app.use('/api', createPublicRouter({ publicService }));
+  app.use('/api', createDonationRouter({ donationService }));
   app.use('/api/history', createHistoryRouter({ historyService }));
   app.use('/api/bookmarks', createBookmarkRouter({ bookmarkService }));
   app.use('/api/ranking', createRankingRouter({ rankingService }));
@@ -176,6 +192,7 @@ export function createApp(options?: CreateAppOptions): Express {
       adminDashboardService,
       adminUserService,
       reportService,
+      donationService,
     }),
   );
 

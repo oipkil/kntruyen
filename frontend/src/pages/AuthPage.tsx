@@ -1,8 +1,48 @@
-import { useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { BookOpen, LogIn, UserPlus } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { ApiError } from '../services/apiClient';
+
+interface GoogleCredentialResponse {
+  credential?: string;
+}
+
+interface GoogleAccountsId {
+  initialize: (options: {
+    client_id: string;
+    callback: (response: GoogleCredentialResponse) => void;
+  }) => void;
+  renderButton: (
+    parent: HTMLElement,
+    options: {
+      theme?: 'outline' | 'filled_blue' | 'filled_black';
+      size?: 'large' | 'medium' | 'small';
+      width?: number | string;
+      text?: 'signin_with' | 'signup_with' | 'continue_with' | 'signin';
+      locale?: string;
+    },
+  ) => void;
+}
+
+declare global {
+  interface ImportMetaEnv {
+    readonly VITE_GOOGLE_CLIENT_ID?: string;
+  }
+  interface ImportMeta {
+    readonly env: ImportMetaEnv;
+  }
+  interface Window {
+    google?: {
+      accounts?: {
+        id?: GoogleAccountsId;
+      };
+    };
+  }
+}
+
+const GOOGLE_GSI_SCRIPT_ID = 'google-gsi-client-script';
+const GOOGLE_GSI_SCRIPT_SRC = 'https://accounts.google.com/gsi/client';
 
 interface AuthPageProps {
   initialMode?: 'login' | 'register';
@@ -11,7 +51,10 @@ interface AuthPageProps {
 export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { login, register } = useAuth();
+  const { login, loginWithGoogle, register } = useAuth();
+  const googleButtonRef = useRef<HTMLDivElement | null>(null);
+
+  const googleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '').trim();
 
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
   const [email, setEmail] = useState<string>('');
@@ -22,6 +65,84 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
 
   const redirectTo = searchParams.get('redirect') || '/';
   const safeRedirect = redirectTo.startsWith('/') ? redirectTo : '/';
+
+  const handleGoogleCredential = useCallback(
+    async (response: GoogleCredentialResponse) => {
+      if (!response.credential) {
+        setError('Không nhận được mã xác thực từ Google.');
+        return;
+      }
+      setError(null);
+      setIsSubmitting(true);
+      try {
+        await loginWithGoogle(response.credential);
+        navigate(safeRedirect, { replace: true });
+      } catch (err) {
+        if (err instanceof ApiError) {
+          setError(err.message);
+        } else {
+          setError('Đăng nhập bằng Google thất bại. Vui lòng thử lại.');
+        }
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [loginWithGoogle, navigate, safeRedirect],
+  );
+
+  useEffect(() => {
+    if (!googleClientId || typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+
+    let cancelled = false;
+    const renderGoogleButton = () => {
+      if (cancelled || !googleButtonRef.current) {
+        return;
+      }
+      const gsi = window.google?.accounts?.id;
+      if (!gsi) {
+        return;
+      }
+      googleButtonRef.current.innerHTML = '';
+      gsi.initialize({
+        client_id: googleClientId,
+        callback: (res) => {
+          void handleGoogleCredential(res);
+        },
+      });
+      gsi.renderButton(googleButtonRef.current, {
+        theme: 'outline',
+        size: 'large',
+        width: 320,
+        text: 'signin_with',
+        locale: 'vi',
+      });
+    };
+
+    if (window.google?.accounts?.id) {
+      renderGoogleButton();
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    let script = document.getElementById(GOOGLE_GSI_SCRIPT_ID) as HTMLScriptElement | null;
+    if (!script) {
+      script = document.createElement('script');
+      script.id = GOOGLE_GSI_SCRIPT_ID;
+      script.src = GOOGLE_GSI_SCRIPT_SRC;
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
+    }
+
+    script.addEventListener('load', renderGoogleButton);
+    return () => {
+      cancelled = true;
+      script?.removeEventListener('load', renderGoogleButton);
+    };
+  }, [googleClientId, handleGoogleCredential]);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -171,6 +292,16 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
               placeholder="Từ 6 ký tự trở lên"
               className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             />
+            {mode === 'login' && (
+              <div className="flex justify-end pt-0.5">
+                <Link
+                  to="/forgot-password"
+                  className="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                >
+                  Quên mật khẩu?
+                </Link>
+              </div>
+            )}
           </div>
 
           {error && (
@@ -200,6 +331,38 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
             )}
           </button>
         </form>
+
+        <div className="my-5 flex items-center gap-3">
+          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+            Hoặc
+          </span>
+          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+        </div>
+
+        <div className="space-y-2">
+          {googleClientId ? (
+            <div
+              ref={googleButtonRef}
+              data-testid="google-signin-container"
+              className="flex min-h-10 justify-center"
+            />
+          ) : (
+            <div className="space-y-1.5 text-center">
+              <button
+                type="button"
+                disabled
+                title="Quản trị viên chưa bật Google OAuth (VITE_GOOGLE_CLIENT_ID)"
+                className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-slate-300 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-500"
+              >
+                <span>Đăng nhập bằng Google</span>
+              </button>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Quản trị viên chưa bật Google OAuth (VITE_GOOGLE_CLIENT_ID).
+              </p>
+            </div>
+          )}
+        </div>
 
         <p className="mt-5 text-center text-xs text-slate-500 dark:text-slate-400">
           <Link to="/" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">

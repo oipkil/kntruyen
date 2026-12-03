@@ -10,6 +10,7 @@ import {
 import {
   apiClient,
   getStoredAuthToken,
+  loginWithGoogle as loginWithGoogleApi,
   setStoredAuthToken,
   UNAUTHORIZED_EVENT,
 } from '../services/apiClient';
@@ -20,6 +21,7 @@ interface AuthContextValue {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<AuthUserDto>;
+  loginWithGoogle: (idToken: string) => Promise<AuthUserDto>;
   register: (email: string, password: string, displayName?: string) => Promise<AuthUserDto>;
   logout: () => void;
   refreshUser: () => Promise<void>;
@@ -79,6 +81,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.data.user;
   }, []);
 
+  const loginWithGoogle = useCallback(async (idToken: string): Promise<AuthUserDto> => {
+    const res = await loginWithGoogleApi(idToken);
+    setStoredAuthToken(res.data.token);
+    setUser(res.data.user);
+    return res.data.user;
+  }, []);
+
   const register = useCallback(
     async (email: string, password: string, displayName?: string): Promise<AuthUserDto> => {
       const res = await apiClient.post<ApiResponse<AuthResponseDto>>(
@@ -104,11 +113,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       isAuthenticated: user !== null,
       login,
+      loginWithGoogle,
       register,
       logout,
       refreshUser,
     }),
-    [user, isLoading, login, register, logout, refreshUser],
+    [user, isLoading, login, loginWithGoogle, register, logout, refreshUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

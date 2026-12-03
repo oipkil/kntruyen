@@ -282,3 +282,23 @@ export interface AdminDashboardDto {
   }>;
   topStories: StorySummaryDto[];
 }
+
+export interface DonationItemDto {
+  id: string;
+  donorName: string;
+  amount: number;
+  message: string | null;
+  provider: string;
+  createdAt: string;
+}
+
+export interface TopDonorDto {
+  donorName: string;
+  totalAmount: number;
+  donationCount: number;
+}
+
+export interface DonationLeaderboardDto {
+  topDonors: TopDonorDto[];
+  recentDonations: DonationItemDto[];
+}

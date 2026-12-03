@@ -5,6 +5,7 @@ import {
   type UploadFileInput,
 } from '../lib/imageProcessor.js';
 import { prisma as defaultPrisma } from '../lib/prisma.js';
+import { isManagedStorageUrl } from '../lib/storage.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import type { AuthTokenPayload, ChapterDetailDto, ChapterPageDto } from '../types/api.js';
 
@@ -323,7 +324,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       assertChapterStoryOwnership(existing.story?.ownerId, actor);
 
       const localFilesToDelete = existing.pages
-        .filter((page) => page.isLocalUpload || page.imageUrl.startsWith('/uploads/'))
+        .filter((page) => page.isLocalUpload || isManagedStorageUrl(page.imageUrl))
         .map((page) => page.imageUrl);
 
       await db.chapter.delete({ where: { id } });
@@ -372,7 +373,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       const oldLocalFilesToDelete =
         mode === 'replace'
           ? existing.pages
-              .filter((page) => page.isLocalUpload || page.imageUrl.startsWith('/uploads/'))
+              .filter((page) => page.isLocalUpload || isManagedStorageUrl(page.imageUrl))
               .map((page) => page.imageUrl)
           : [];
 
@@ -447,7 +448,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       const oldLocalFilesToDelete =
         mode === 'replace'
           ? existing.pages
-              .filter((page) => page.isLocalUpload || page.imageUrl.startsWith('/uploads/'))
+              .filter((page) => page.isLocalUpload || isManagedStorageUrl(page.imageUrl))
               .map((page) => page.imageUrl)
           : [];
 
@@ -535,7 +536,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
 
       const removedPages = existing.pages.filter((page) => !uniqueIds.has(page.id));
       const removedLocalFiles = removedPages
-        .filter((page) => page.isLocalUpload || page.imageUrl.startsWith('/uploads/'))
+        .filter((page) => page.isLocalUpload || isManagedStorageUrl(page.imageUrl))
         .map((page) => page.imageUrl);
 
       const pages = await db.$transaction(async (tx) => {

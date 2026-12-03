@@ -16,10 +16,12 @@ import AdminStoriesPage from './pages/admin/AdminStoriesPage';
 import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AuthPage from './pages/AuthPage';
 import ChapterReaderPage from './pages/ChapterReaderPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
 import HomePage from './pages/HomePage';
 import LibraryPage from './pages/LibraryPage';
 import NotFoundPage from './pages/NotFoundPage';
 import RankingPage from './pages/RankingPage';
+import ResetPasswordPage from './pages/ResetPasswordPage';
 import SearchPage from './pages/SearchPage';
 import StoryDetailPage from './pages/StoryDetailPage';
 
@@ -35,6 +37,8 @@ export function AppRoutes() {
         <Route path="/login" element={<AuthPage initialMode="login" />} />
         <Route path="/register" element={<AuthPage initialMode="register" />} />
         <Route path="/auth" element={<AuthPage initialMode="login" />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/admin" element={<AdminLayout />}>
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="dashboard" element={<AdminDashboardPage />} />

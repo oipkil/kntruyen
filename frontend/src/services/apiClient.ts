@@ -2,8 +2,10 @@ import type {
   AdminUserDto,
   ApiErrorResponse,
   ApiResponse,
+  AuthResponseDto,
   AuthUserDto,
   CommentDto,
+  DonationLeaderboardDto,
   PaginatedResponse,
   StorySummaryDto,
   ToggleCommentLikeDto,
@@ -191,4 +193,37 @@ export function updateAdminUserRole(
   role: 'USER' | 'TRANSLATOR',
 ): Promise<ApiResponse<AuthUserDto>> {
   return apiClient.patch<ApiResponse<AuthUserDto>>(`/admin/users/${userId}/role`, { role });
+}
+
+export function loginWithGoogle(idToken: string): Promise<ApiResponse<AuthResponseDto>> {
+  return apiClient.post<ApiResponse<AuthResponseDto>>(
+    '/auth/google',
+    { idToken },
+    { skipAuth: true },
+  );
+}
+
+export function forgotPassword(email: string): Promise<ApiResponse<{ message: string }>> {
+  return apiClient.post<ApiResponse<{ message: string }>>(
+    '/auth/forgot-password',
+    { email },
+    { skipAuth: true },
+  );
+}
+
+export function resetPassword(
+  token: string,
+  newPassword: string,
+): Promise<ApiResponse<{ message: string }>> {
+  return apiClient.post<ApiResponse<{ message: string }>>(
+    '/auth/reset-password',
+    { token, newPassword },
+    { skipAuth: true },
+  );
+}
+
+export function fetchDonationLeaderboard(): Promise<ApiResponse<DonationLeaderboardDto>> {
+  return apiClient.get<ApiResponse<DonationLeaderboardDto>>('/donations/leaderboard', {
+    skipAuth: true,
+  });
 }

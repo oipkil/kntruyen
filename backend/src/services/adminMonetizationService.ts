@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { deleteLocalFiles, processBannerImage } from '../lib/imageProcessor.js';
 import { prisma as defaultPrisma } from '../lib/prisma.js';
+import { isManagedStorageUrl } from '../lib/storage.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import type {
   BannerDto,
@@ -216,7 +217,7 @@ export function createAdminMonetizationService(deps?: AdminMonetizationServiceDe
 
       await db.banner.delete({ where: { id } });
 
-      if (existing.imageUrl.startsWith('/uploads/')) {
+      if (isManagedStorageUrl(existing.imageUrl)) {
         await deleteLocalFiles([existing.imageUrl], uploadDir);
       }
 

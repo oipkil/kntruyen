@@ -1,6 +1,7 @@
 import type { Prisma, PrismaClient } from '@prisma/client';
 import { deleteLocalFiles, processCoverImage } from '../lib/imageProcessor.js';
 import { prisma as defaultPrisma } from '../lib/prisma.js';
+import { isManagedStorageUrl } from '../lib/storage.js';
 import { buildSearchText, normalizeVietnamese, slugify } from '../lib/text.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import type {
@@ -486,7 +487,7 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
       const oldLocalCoverToDelete =
         input.coverUrl !== undefined &&
         existing.coverUrl &&
-        existing.coverUrl.startsWith('/uploads/') &&
+        isManagedStorageUrl(existing.coverUrl) &&
         existing.coverUrl !== nextCoverUrl
           ? existing.coverUrl
           : null;
@@ -567,7 +568,7 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
         throw err;
       }
 
-      if (existing.coverUrl && existing.coverUrl.startsWith('/uploads/')) {
+      if (existing.coverUrl && isManagedStorageUrl(existing.coverUrl)) {
         await deleteLocalFiles([existing.coverUrl], uploadDir);
       }
 
@@ -597,13 +598,13 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
       assertStoryOwnership(existing.ownerId, actor);
 
       const filesToDelete: string[] = [];
-      if (existing.coverUrl && existing.coverUrl.startsWith('/uploads/')) {
+      if (existing.coverUrl && isManagedStorageUrl(existing.coverUrl)) {
         filesToDelete.push(existing.coverUrl);
       }
 
       for (const chapter of existing.chapters) {
         for (const page of chapter.pages) {
-          if (page.isLocalUpload || page.imageUrl.startsWith('/uploads/')) {
+          if (page.isLocalUpload || isManagedStorageUrl(page.imageUrl)) {
             filesToDelete.push(page.imageUrl);
           }
         }

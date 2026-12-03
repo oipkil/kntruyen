@@ -38,22 +38,27 @@ enum ReportStatus {
 }
 
 model User {
-  id                  String           @id @default(uuid()) @db.Uuid
-  email               String           @unique @db.VarChar(255)
-  passwordHash        String           @map("password_hash") @db.VarChar(255)
-  displayName         String           @map("display_name") @db.VarChar(100)
-  role                UserRole         @default(USER)
-  notificationsSeenAt DateTime?        @map("notifications_seen_at") @db.Timestamptz
-  createdAt           DateTime         @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt           DateTime         @updatedAt @map("updated_at") @db.Timestamptz
+  id                  String               @id @default(uuid()) @db.Uuid
+  email               String               @unique @db.VarChar(255)
+  passwordHash        String?              @map("password_hash") @db.VarChar(255)
+  googleId            String?              @unique @map("google_id") @db.VarChar(255)
+  avatarUrl           String?              @map("avatar_url") @db.VarChar(500)
+  displayName         String               @map("display_name") @db.VarChar(100)
+  role                UserRole             @default(USER)
+  notificationsSeenAt DateTime?            @map("notifications_seen_at") @db.Timestamptz
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz
 
   readingHistories    ReadingHistory[]
   comments            Comment[]
   bookmarks           Bookmark[]
   chapterReports      ChapterReport[]
   storyRatings        StoryRating[]
-  ownedStories        Story[]          @relation("StoryOwner")
+  ownedStories        Story[]              @relation("StoryOwner")
   commentLikes        CommentLike[]
+  passwordResetTokens PasswordResetToken[]
+  donations           Donation[]
+
   @@map("users")
 }
 
@@ -301,4 +306,34 @@ model StoryRating {
   @@unique([userId, storyId])
   @@index([storyId])
   @@map("story_ratings")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
+  tokenHash String    @unique @map("token_hash") @db.VarChar(128)
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz
+  usedAt    DateTime? @map("used_at") @db.Timestamptz
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Donation {
+  id           String   @id @default(uuid()) @db.Uuid
+  userId       String?  @map("user_id") @db.Uuid
+  donorName    String   @map("donor_name") @db.VarChar(120)
+  amount       Int
+  message      String?  @db.VarChar(255)
+  provider     String   @default("MANUAL") @db.VarChar(30)
+  externalTxId String   @unique @map("external_tx_id") @db.VarChar(150)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user         User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@map("donations")
 }

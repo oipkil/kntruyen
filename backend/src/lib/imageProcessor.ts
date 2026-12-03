@@ -1,9 +1,12 @@
 import crypto from 'node:crypto';
-import fs from 'node:fs/promises';
-import path from 'node:path';
 import multer from 'multer';
 import sharp from 'sharp';
 import { AppError } from '../middlewares/errorHandler.js';
+import {
+  createStorageService,
+  resolveUploadRoot,
+  type StorageService,
+} from './storage.js';
 import { naturalSort } from './text.js';
 
 export const ALLOWED_IMAGE_FORMATS = new Set(['jpeg', 'png', 'webp', 'avif']);
@@ -23,6 +26,7 @@ export const BANNER_WEBP_QUALITY = 85;
 
 export interface ImageProcessOptions {
   uploadDir?: string;
+  storage?: StorageService;
 }
 
 export interface ProcessedImageResult {
@@ -42,8 +46,11 @@ export interface UploadFileInput {
 }
 
 export function getUploadRoot(overrideDir?: string): string {
-  const target = overrideDir ?? process.env.UPLOAD_DIR ?? './uploads';
-  return path.resolve(target);
+  return resolveUploadRoot(overrideDir);
+}
+
+function resolveStorage(options?: ImageProcessOptions): StorageService {
+  return options?.storage ?? createStorageService({ uploadDir: options?.uploadDir });
 }
 
 /**
@@ -133,17 +140,11 @@ export function computeSliceRanges(
   return slices;
 }
 
-async function ensureSubDir(uploadRoot: string, subDir: 'covers' | 'chapters' | 'banners'): Promise<string> {
-  const dir = path.join(uploadRoot, subDir);
-  await fs.mkdir(dir, { recursive: true });
-  return dir;
-}
-
 /**
- * BR-009 / BR-011: Process a single chapter image:
+ * BR-009 / BR-011 / UC-29: Process a single chapter image:
  * - Validate magic bytes
  * - Resize to max width 1000px (withoutEnlargement)
- * - If resized height <= 4000px: save single .webp (quality 82)
+ * - If resized height <= 4000px: save single .webp (quality 82) via storage (R2 or local fallback)
  * - If resized height > 4000px: slice vertically and save each slice as .webp (quality 82)
  */
 export async function processChapterImage(
@@ -151,8 +152,7 @@ export async function processChapterImage(
   options?: ImageProcessOptions,
 ): Promise<ProcessedImageResult[]> {
   const meta = await validateImageBuffer(buffer);
-  const uploadRoot = getUploadRoot(options?.uploadDir);
-  const chaptersDir = await ensureSubDir(uploadRoot, 'chapters');
+  const storage = resolveStorage(options);
 
   const swapsDimensions = meta.orientation !== undefined && [5, 6, 7, 8].includes(meta.orientation);
   const orientedWidth = swapsDimensions ? meta.height : meta.width;
@@ -168,14 +168,17 @@ export async function processChapterImage(
   try {
     if (estimatedHeight <= CHAPTER_SLICE_HEIGHT) {
       const filename = `${crypto.randomUUID()}.webp`;
-      const outputPath = path.join(chaptersDir, filename);
-      const imageUrl = `/uploads/chapters/${filename}`;
-
-      const info = await sharp(buffer, { limitInputPixels: false })
+      const { data, info } = await sharp(buffer, { limitInputPixels: false })
         .rotate()
         .resize({ width: CHAPTER_MAX_WIDTH, withoutEnlargement: true })
         .webp({ quality: CHAPTER_WEBP_QUALITY })
-        .toFile(outputPath);
+        .toBuffer({ resolveWithObject: true });
+
+      const imageUrl = await storage.uploadBuffer({
+        key: `chapters/${filename}`,
+        buffer: data,
+        contentType: 'image/webp',
+      });
 
       createdUrls.push(imageUrl);
       return [{ imageUrl, width: info.width, height: info.height }];
@@ -193,10 +196,7 @@ export async function processChapterImage(
 
     for (const slice of slices) {
       const filename = `${crypto.randomUUID()}.webp`;
-      const outputPath = path.join(chaptersDir, filename);
-      const imageUrl = `/uploads/chapters/${filename}`;
-
-      await sharp(data, {
+      const sliceBuffer = await sharp(data, {
         raw: {
           width: info.width,
           height: info.height,
@@ -211,7 +211,13 @@ export async function processChapterImage(
           height: slice.height,
         })
         .webp({ quality: CHAPTER_WEBP_QUALITY })
-        .toFile(outputPath);
+        .toBuffer();
+
+      const imageUrl = await storage.uploadBuffer({
+        key: `chapters/${filename}`,
+        buffer: sliceBuffer,
+        contentType: 'image/webp',
+      });
 
       createdUrls.push(imageUrl);
       results.push({
@@ -223,7 +229,7 @@ export async function processChapterImage(
 
     return results;
   } catch (err) {
-    await deleteLocalFiles(createdUrls, uploadRoot);
+    await storage.deleteByUrls(createdUrls);
     if (err instanceof AppError) {
       throw err;
     }
@@ -249,44 +255,46 @@ export async function processChapterImages(
       ? [...files]
       : naturalSort(files, (file) => file.originalname ?? '');
 
-  const uploadRoot = getUploadRoot(options?.uploadDir);
+  const storage = resolveStorage(options);
   const allResults: ProcessedImageResult[] = [];
 
   try {
     for (const file of orderedFiles) {
-      const sliced = await processChapterImage(file.buffer, { uploadDir: uploadRoot });
+      const sliced = await processChapterImage(file.buffer, {
+        uploadDir: options?.uploadDir,
+        storage,
+      });
       allResults.push(...sliced);
     }
     return allResults;
   } catch (err) {
-    await deleteLocalFiles(
-      allResults.map((item) => item.imageUrl),
-      uploadRoot,
-    );
+    await storage.deleteByUrls(allResults.map((item) => item.imageUrl));
     throw err;
   }
 }
 
 /**
- * BR-011: Process story cover image (max width 600px, WebP quality 82, saved in /uploads/covers/).
+ * BR-011 / UC-29: Process story cover image (max width 600px, WebP quality 82, saved in covers/).
  */
 export async function processCoverImage(
   buffer: Buffer,
   options?: ImageProcessOptions,
 ): Promise<ProcessedImageResult> {
   await validateImageBuffer(buffer);
-  const uploadRoot = getUploadRoot(options?.uploadDir);
-  const coversDir = await ensureSubDir(uploadRoot, 'covers');
+  const storage = resolveStorage(options);
 
   const filename = `${crypto.randomUUID()}.webp`;
-  const outputPath = path.join(coversDir, filename);
-  const imageUrl = `/uploads/covers/${filename}`;
-
-  const info = await sharp(buffer, { limitInputPixels: false })
+  const { data, info } = await sharp(buffer, { limitInputPixels: false })
     .rotate()
     .resize({ width: COVER_MAX_WIDTH, withoutEnlargement: true })
     .webp({ quality: COVER_WEBP_QUALITY })
-    .toFile(outputPath);
+    .toBuffer({ resolveWithObject: true });
+
+  const imageUrl = await storage.uploadBuffer({
+    key: `covers/${filename}`,
+    buffer: data,
+    contentType: 'image/webp',
+  });
 
   return {
     imageUrl,
@@ -296,25 +304,27 @@ export async function processCoverImage(
 }
 
 /**
- * BR-011: Process banner image (max width 1200px, WebP quality 85, saved in /uploads/banners/).
+ * BR-011 / UC-29: Process banner image (max width 1200px, WebP quality 85, saved in banners/).
  */
 export async function processBannerImage(
   buffer: Buffer,
   options?: ImageProcessOptions,
 ): Promise<ProcessedImageResult> {
   await validateImageBuffer(buffer);
-  const uploadRoot = getUploadRoot(options?.uploadDir);
-  const bannersDir = await ensureSubDir(uploadRoot, 'banners');
+  const storage = resolveStorage(options);
 
   const filename = `${crypto.randomUUID()}.webp`;
-  const outputPath = path.join(bannersDir, filename);
-  const imageUrl = `/uploads/banners/${filename}`;
-
-  const info = await sharp(buffer, { limitInputPixels: false })
+  const { data, info } = await sharp(buffer, { limitInputPixels: false })
     .rotate()
     .resize({ width: BANNER_MAX_WIDTH, withoutEnlargement: true })
     .webp({ quality: BANNER_WEBP_QUALITY })
-    .toFile(outputPath);
+    .toBuffer({ resolveWithObject: true });
+
+  const imageUrl = await storage.uploadBuffer({
+    key: `banners/${filename}`,
+    buffer: data,
+    contentType: 'image/webp',
+  });
 
   return {
     imageUrl,
@@ -324,38 +334,16 @@ export async function processBannerImage(
 }
 
 /**
- * ERD Section 3 / CR-07: Safely delete local uploaded files inside uploadDir.
- * Ignores non-local URLs, blocks path traversal, and silently ignores ENOENT.
+ * ERD Section 3 / CR-07 / UC-29: Safely delete stored files (local uploadDir or Cloudflare R2).
+ * Ignores unmanaged URLs, blocks path traversal, and silently ignores ENOENT.
  */
 export async function deleteLocalFiles(
   urlsOrPaths: readonly string[],
   overrideDir?: string,
+  storage?: StorageService,
 ): Promise<void> {
-  const uploadRoot = getUploadRoot(overrideDir);
-  const normalizedRoot = uploadRoot.endsWith(path.sep) ? uploadRoot : `${uploadRoot}${path.sep}`;
-
-  for (const item of urlsOrPaths) {
-    if (!item || !item.startsWith('/uploads/')) {
-      continue;
-    }
-
-    const relativePart = item.slice('/uploads/'.length);
-    const resolvedPath = path.resolve(uploadRoot, relativePart);
-
-    // Path traversal guard: must remain strictly inside uploadRoot
-    if (!resolvedPath.startsWith(normalizedRoot)) {
-      continue;
-    }
-
-    try {
-      await fs.unlink(resolvedPath);
-    } catch (err) {
-      const nodeErr = err as NodeJS.ErrnoException;
-      if (nodeErr.code !== 'ENOENT') {
-        throw err;
-      }
-    }
-  }
+  const targetStorage = storage ?? createStorageService({ uploadDir: overrideDir });
+  await targetStorage.deleteByUrls(urlsOrPaths);
 }
 
 /**

@@ -1,28 +1,35 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AlertCircle, Eye, Trophy } from 'lucide-react';
+import DonationLeaderboard from '../components/DonationLeaderboard';
 import { formatViews } from '../components/StoryCard';
 import { apiClient } from '../services/apiClient';
 import type { ApiResponse, RankedStoryDto, RankingPeriod } from '../types/api';
 
-const TABS: Array<{ period: RankingPeriod; label: string }> = [
-  { period: 'day', label: 'Ngày' },
-  { period: 'week', label: 'Tuần' },
-  { period: 'month', label: 'Tháng' },
+type RankingTab = RankingPeriod | 'donations';
+
+const TABS: Array<{ key: RankingTab; label: string }> = [
+  { key: 'day', label: 'Ngày' },
+  { key: 'week', label: 'Tuần' },
+  { key: 'month', label: 'Tháng' },
+  { key: 'donations', label: 'Top Ủng Hộ' },
 ];
 
 export default function RankingPage() {
-  const [period, setPeriod] = useState<RankingPeriod>('week');
+  const [activeTab, setActiveTab] = useState<RankingTab>('week');
   const [items, setItems] = useState<RankedStoryDto[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (activeTab === 'donations') {
+      return;
+    }
     let active = true;
     setIsLoading(true);
     setError(null);
     apiClient
-      .get<ApiResponse<RankedStoryDto[]>>(`/ranking?period=${period}&limit=20`, {
+      .get<ApiResponse<RankedStoryDto[]>>(`/ranking?period=${activeTab}&limit=20`, {
         skipAuth: true,
       })
       .then((res) => {
@@ -40,7 +47,7 @@ export default function RankingPage() {
     return () => {
       active = false;
     };
-  }, [period]);
+  }, [activeTab]);
 
   return (
     <div className="space-y-5">
@@ -49,16 +56,16 @@ export default function RankingPage() {
         <span>Bảng xếp hạng</span>
       </h1>
 
-      <div role="tablist" aria-label="Khoảng thời gian" className="flex gap-2">
+      <div role="tablist" aria-label="Khoảng thời gian" className="flex flex-wrap gap-2">
         {TABS.map((tab) => (
           <button
-            key={tab.period}
+            key={tab.key}
             type="button"
             role="tab"
-            aria-selected={period === tab.period}
-            onClick={() => setPeriod(tab.period)}
+            aria-selected={activeTab === tab.key}
+            onClick={() => setActiveTab(tab.key)}
             className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
-              period === tab.period
+              activeTab === tab.key
                 ? 'bg-emerald-500 text-zinc-950'
                 : 'border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800'
             }`}
@@ -68,7 +75,9 @@ export default function RankingPage() {
         ))}
       </div>
 
-      {error ? (
+      {activeTab === 'donations' ? (
+        <DonationLeaderboard />
+      ) : error ? (
         <div
           role="alert"
           className="flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300"

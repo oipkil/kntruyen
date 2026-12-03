@@ -12,6 +12,7 @@ import type { AdminDashboardService } from '../services/adminDashboardService.js
 import type { AdminMonetizationService } from '../services/adminMonetizationService.js';
 import type { AdminStoryService } from '../services/adminStoryService.js';
 import type { AdminUserService } from '../services/adminUserService.js';
+import type { DonationService } from '../services/donationService.js';
 import type { ReportService } from '../services/reportService.js';
 
 const uuidParamSchema = z.object({
@@ -255,6 +256,32 @@ const updateUserRoleBodySchema = z.object({
   }),
 });
 
+const adminDonationsQuerySchema = z.object({
+  page: z.coerce.number().int().min(1, 'Trang phải lớn hơn hoặc bằng 1.').default(1),
+  limit: z.coerce
+    .number()
+    .int()
+    .min(1, 'Giới hạn phải từ 1 đến 50.')
+    .max(50, 'Giới hạn phải từ 1 đến 50.')
+    .default(20),
+});
+
+const createManualDonationBodySchema = z.object({
+  donorName: z
+    .string()
+    .trim()
+    .min(1, 'Tên người ủng hộ không được để trống.')
+    .max(120, 'Tên người ủng hộ tối đa 120 ký tự.'),
+  amount: z.coerce
+    .number()
+    .int('Số tiền phải là số nguyên.')
+    .min(1, 'Số tiền ủng hộ phải lớn hơn 0.')
+    .max(1_000_000_000, 'Số tiền ủng hộ vượt quá giới hạn cho phép.'),
+  message: z.string().trim().max(255).nullable().optional(),
+  externalTxId: z.string().trim().min(1).max(150).optional(),
+  userId: z.string().uuid('userId không hợp lệ.').nullable().optional(),
+});
+
 export interface CreateAdminRouterOptions {
   adminStoryService: AdminStoryService;
   adminChapterService: AdminChapterService;
@@ -262,6 +289,7 @@ export interface CreateAdminRouterOptions {
   adminDashboardService: AdminDashboardService;
   adminUserService: AdminUserService;
   reportService: ReportService;
+  donationService: DonationService;
 }
 
 export function createAdminRouter({
@@ -271,6 +299,7 @@ export function createAdminRouter({
   adminDashboardService,
   adminUserService,
   reportService,
+  donationService,
 }: CreateAdminRouterOptions): Router {
   const router = Router();
   const singleImageUpload = createSingleImageUpload();
@@ -709,6 +738,38 @@ export function createAdminRouter({
         const { role } = updateUserRoleBodySchema.parse(req.body);
         const data = await adminUserService.updateUserRole(id, role, req.user!);
         res.status(200).json({ data });
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  // ===========================================================================
+  // 7. Donations Management (V4B, ADMIN only)
+  // ===========================================================================
+
+  router.get(
+    '/donations',
+    requireAdmin,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const query = adminDonationsQuerySchema.parse(req.query);
+        const result = await donationService.listAdminDonations(query);
+        res.status(200).json(result);
+      } catch (err) {
+        next(err);
+      }
+    },
+  );
+
+  router.post(
+    '/donations',
+    requireAdmin,
+    async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const body = createManualDonationBodySchema.parse(req.body);
+        const data = await donationService.createManualDonation(body);
+        res.status(201).json({ data });
       } catch (err) {
         next(err);
       }
