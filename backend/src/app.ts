@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import type { PrismaClient } from '@prisma/client';
 import { getUploadRoot } from './lib/imageProcessor.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import { createSeoMiddleware } from './middlewares/seoMiddleware.js';
 import { createAdminRouter } from './routes/adminRoutes.js';
 import { createAuthRouter } from './routes/authRoutes.js';
 import { createBookmarkRouter } from './routes/bookmarkRoutes.js';
@@ -17,6 +18,7 @@ import { createAdminChapterService } from './services/adminChapterService.js';
 import { createAdminDashboardService } from './services/adminDashboardService.js';
 import { createAdminMonetizationService } from './services/adminMonetizationService.js';
 import { createAdminStoryService } from './services/adminStoryService.js';
+import { createAdminUserService } from './services/adminUserService.js';
 import { createAuthService } from './services/authService.js';
 import { createBookmarkService } from './services/bookmarkService.js';
 import { createRankingService } from './services/rankingService.js';
@@ -28,6 +30,7 @@ import { createReportService } from './services/reportService.js';
 
 export interface CreateAppOptions {
   uploadDir?: string;
+  frontendDistDir?: string;
   prismaClient?: PrismaClient;
   authRateLimiter?: RateLimitRequestHandler;
   viewDedupCache?: Map<string, number>;
@@ -147,6 +150,9 @@ export function createApp(options?: CreateAppOptions): Express {
     prisma: options?.prismaClient,
     uploadDir: uploadRoot,
   });
+  const adminUserService = createAdminUserService({
+    prisma: options?.prismaClient,
+  });
 
   app.use(
     '/api/auth',
@@ -168,7 +174,15 @@ export function createApp(options?: CreateAppOptions): Express {
       adminChapterService,
       adminMonetizationService,
       adminDashboardService,
+      adminUserService,
       reportService,
+    }),
+  );
+
+  app.use(
+    createSeoMiddleware({
+      publicService,
+      frontendDistDir: options?.frontendDistDir,
     }),
   );
 

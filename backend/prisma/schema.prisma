@@ -9,6 +9,7 @@ datasource db {
 
 enum UserRole {
   USER
+  TRANSLATOR
   ADMIN
 }
 
@@ -51,6 +52,8 @@ model User {
   bookmarks           Bookmark[]
   chapterReports      ChapterReport[]
   storyRatings        StoryRating[]
+  ownedStories        Story[]          @relation("StoryOwner")
+  commentLikes        CommentLike[]
   @@map("users")
 }
 
@@ -79,10 +82,12 @@ model Story {
   totalViews       Int              @default(0) @map("total_views")
   ratingAvg        Float            @default(0) @map("rating_avg")
   ratingCount      Int              @default(0) @map("rating_count")
+  ownerId          String?          @map("owner_id") @db.Uuid
   lastChapterAt    DateTime?        @map("last_chapter_at") @db.Timestamptz
   createdAt        DateTime         @default(now()) @map("created_at") @db.Timestamptz
   updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz
 
+  owner            User?            @relation("StoryOwner", fields: [ownerId], references: [id], onDelete: SetNull)
   storyGenres      StoryGenre[]
   chapters         Chapter[]
   readingHistories ReadingHistory[]
@@ -94,6 +99,7 @@ model Story {
   @@index([status, totalViews(sort: Desc)])
   @@index([status, isFeatured])
   @@index([searchText])
+  @@index([ownerId])
   @@map("stories")
 }
 
@@ -168,18 +174,38 @@ model ReadingHistory {
 }
 
 model Comment {
-  id        String   @id @default(uuid()) @db.Uuid
-  chapterId String   @map("chapter_id") @db.Uuid
-  userId    String   @map("user_id") @db.Uuid
-  content   String   @db.VarChar(500)
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+  id        String        @id @default(uuid()) @db.Uuid
+  chapterId String        @map("chapter_id") @db.Uuid
+  userId    String        @map("user_id") @db.Uuid
+  parentId  String?       @map("parent_id") @db.Uuid
+  content   String        @db.VarChar(500)
+  likeCount Int           @default(0) @map("like_count")
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz
 
-  chapter   Chapter  @relation(fields: [chapterId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chapter   Chapter       @relation(fields: [chapterId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent    Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies   Comment[]     @relation("CommentReplies")
+  likes     CommentLike[]
 
   @@index([chapterId, createdAt(sort: Desc)])
   @@index([userId, createdAt(sort: Desc)])
+  @@index([parentId])
   @@map("comments")
+}
+
+model CommentLike {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  commentId String   @map("comment_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, commentId])
+  @@index([commentId])
+  @@map("comment_likes")
 }
 
 model SiteConfig {

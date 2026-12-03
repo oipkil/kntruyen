@@ -18,3 +18,5 @@
 | T11 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | V2 Frontend: Tủ truyện `/library`, nút Theo dõi, Xếp hạng `/ranking` & Top 5, 29/29 frontend tests pass |
 | T12 | Gemini 4 Neon | 1 | 98/100 | Đạt | V3 Backend: Reports, Ratings, Notifications Seen, Admin Dashboard, 56/56 backend tests pass |
 | T13 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | V3 Frontend: ReportModal, NotificationBell, StarRating, AdminDashboard/Reports, Chapter Pagination, 34/34 frontend tests pass |
+| T14 | Gemini 4 Neon | 1 | 98/100 | Đạt | V4A Backend: Reply/Like comment, Related stories, `TRANSLATOR` RBAC & Admin Users, SEO OG meta, 61/61 backend tests pass |
+| T15 | Gemini 4 Hydrogen | 1 | 96/100 | Đạt | V4A Frontend: Reply/Like UI, Reader Vertical/Horizontal/Width/Auto-scroll, Related stories, Admin Users & Translator UI, 39/39 frontend tests pass |

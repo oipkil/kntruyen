@@ -10,6 +10,8 @@ import {
   Home,
   Monitor,
   Moon,
+  Pause,
+  Play,
   RefreshCw,
   Sun,
 } from 'lucide-react';
@@ -24,6 +26,71 @@ import { useTheme } from '../hooks/useTheme';
 import { ApiError, apiClient } from '../services/apiClient';
 import type { ApiResponse, ChapterDetailDto, StoryDetailDto } from '../types/api';
 import NotFoundPage from './NotFoundPage';
+
+export const READER_PREFS_KEY = 'wedtruyen_reader_prefs';
+
+export type ReaderMode = 'vertical' | 'horizontal';
+export type ReaderWidth = '600px' | '800px' | '1000px' | 'full';
+export type AutoScrollSpeed = 'slow' | 'medium' | 'fast';
+
+export interface ReaderPrefs {
+  mode: ReaderMode;
+  width: ReaderWidth;
+  autoScrollSpeed: AutoScrollSpeed;
+}
+
+const DEFAULT_READER_PREFS: ReaderPrefs = {
+  mode: 'vertical',
+  width: '800px',
+  autoScrollSpeed: 'medium',
+};
+
+const WIDTH_CLASS_MAP: Record<ReaderWidth, string> = {
+  '600px': 'max-w-[600px]',
+  '800px': 'max-w-[800px]',
+  '1000px': 'max-w-[1000px]',
+  full: 'max-w-full',
+};
+
+const AUTO_SCROLL_STEP_PX: Record<AutoScrollSpeed, number> = {
+  slow: 1,
+  medium: 2,
+  fast: 4,
+};
+
+function loadReaderPrefs(): ReaderPrefs {
+  try {
+    const raw = localStorage.getItem(READER_PREFS_KEY);
+    if (!raw) return DEFAULT_READER_PREFS;
+    const parsed = JSON.parse(raw) as Omit<Partial<ReaderPrefs>, 'mode'> & { mode?: string };
+    const mode: ReaderMode =
+      parsed.mode === 'horizontal' || parsed.mode === 'paged' ? 'horizontal' : 'vertical';
+    const width: ReaderWidth =
+      parsed.width === '600px' ||
+      parsed.width === '800px' ||
+      parsed.width === '1000px' ||
+      parsed.width === 'full'
+        ? parsed.width
+        : '800px';
+    const autoScrollSpeed: AutoScrollSpeed =
+      parsed.autoScrollSpeed === 'slow' ||
+      parsed.autoScrollSpeed === 'medium' ||
+      parsed.autoScrollSpeed === 'fast'
+        ? parsed.autoScrollSpeed
+        : 'medium';
+    return { mode, width, autoScrollSpeed };
+  } catch {
+    return DEFAULT_READER_PREFS;
+  }
+}
+
+function saveReaderPrefs(prefs: ReaderPrefs): void {
+  try {
+    localStorage.setItem(READER_PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    // Ignore storage errors
+  }
+}
 
 function appendRetryParam(url: string, retryCount: number): string {
   if (retryCount <= 0) {
@@ -53,6 +120,17 @@ export default function ChapterReaderPage() {
   const [reportOpen, setReportOpen] = useState<boolean>(false);
   const [erroredPages, setErroredPages] = useState<Record<string, boolean>>({});
   const [retryCounts, setRetryCounts] = useState<Record<string, number>>({});
+  const [readerPrefs, setReaderPrefs] = useState<ReaderPrefs>(() => loadReaderPrefs());
+  const [isAutoScrolling, setIsAutoScrolling] = useState<boolean>(false);
+  const [currentPagedIndex, setCurrentPagedIndex] = useState<number>(0);
+
+  const updateReaderPrefs = useCallback((patch: Partial<ReaderPrefs>) => {
+    setReaderPrefs((prev) => {
+      const next = { ...prev, ...patch };
+      saveReaderPrefs(next);
+      return next;
+    });
+  }, []);
 
   const pageRefs = useRef<Array<HTMLDivElement | null>>([]);
   const preloadedChapterIdRef = useRef<string | null>(null);
@@ -81,6 +159,8 @@ export default function ChapterReaderPage() {
     setError(null);
     setErroredPages({});
     setRetryCounts({});
+    setCurrentPagedIndex(0);
+    setIsAutoScrolling(false);
     pageRefs.current = [];
 
     apiClient
@@ -268,6 +348,54 @@ export default function ChapterReaderPage() {
     });
   }, [chapter, navigate, navigateWithSponsor]);
 
+  const goToPrevPage = useCallback(() => {
+    if (!chapter) return;
+    if (currentPagedIndex > 0) {
+      setCurrentPagedIndex((prev) => Math.max(0, prev - 1));
+    } else if (chapter.prevChapterNumber !== null) {
+      goToPrevChapter();
+    }
+  }, [chapter, currentPagedIndex, goToPrevChapter]);
+
+  const goToNextPage = useCallback(() => {
+    if (!chapter) return;
+    if (currentPagedIndex < chapter.pages.length - 1) {
+      const nextIndex = currentPagedIndex + 1;
+      setCurrentPagedIndex(nextIndex);
+      if (chapter.pages.length > 0 && nextIndex >= Math.max(0, chapter.pages.length - 3)) {
+        void triggerNextChapterPreload(chapter);
+      }
+    } else if (chapter.nextChapterNumber !== null) {
+      goToNextChapter();
+    }
+  }, [chapter, currentPagedIndex, goToNextChapter, triggerNextChapterPreload]);
+
+  useEffect(() => {
+    if (!isAutoScrolling || readerPrefs.mode !== 'vertical' || donateOpen || reportOpen) {
+      return;
+    }
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const step = AUTO_SCROLL_STEP_PX[readerPrefs.autoScrollSpeed];
+    const intervalId = window.setInterval(() => {
+      const docHeight = document.documentElement.scrollHeight;
+      const maxScroll = Math.max(0, docHeight - window.innerHeight);
+      if (maxScroll > 0 && window.scrollY >= maxScroll - 2) {
+        setIsAutoScrolling(false);
+        return;
+      }
+      if (typeof window.scrollBy === 'function') {
+        window.scrollBy(0, step);
+      }
+    }, 30);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, [isAutoScrolling, readerPrefs.mode, readerPrefs.autoScrollSpeed, donateOpen, reportOpen]);
+
   useEffect(() => {
     if (!chapter || typeof window === 'undefined') {
       return;
@@ -285,9 +413,17 @@ export default function ChapterReaderPage() {
       }
 
       if (event.key === 'ArrowLeft') {
-        goToPrevChapter();
+        if (readerPrefs.mode === 'horizontal') {
+          goToPrevPage();
+        } else {
+          goToPrevChapter();
+        }
       } else if (event.key === 'ArrowRight') {
-        goToNextChapter();
+        if (readerPrefs.mode === 'horizontal') {
+          goToNextPage();
+        } else {
+          goToNextChapter();
+        }
       }
     };
 
@@ -295,7 +431,7 @@ export default function ChapterReaderPage() {
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [chapter, goToPrevChapter, goToNextChapter]);
+  }, [chapter, readerPrefs.mode, goToPrevChapter, goToNextChapter, goToPrevPage, goToNextPage]);
 
   if (isLoading) {
     return (
@@ -401,72 +537,267 @@ export default function ChapterReaderPage() {
             </button>
           </div>
         </div>
+
+        <div
+          aria-label="Tuỳ chỉnh chế độ đọc"
+          className="border-t border-slate-200/70 bg-slate-50/90 px-3 py-1.5 sm:px-4 dark:border-slate-800/80 dark:bg-slate-950/80"
+        >
+          <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="font-medium text-slate-500 dark:text-slate-400">Chế độ:</span>
+              <button
+                type="button"
+                aria-pressed={readerPrefs.mode === 'vertical'}
+                onClick={() => {
+                  updateReaderPrefs({ mode: 'vertical' });
+                }}
+                className={`rounded-md px-2 py-1 font-semibold transition ${
+                  readerPrefs.mode === 'vertical'
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                Cuộn dọc
+              </button>
+              <button
+                type="button"
+                aria-pressed={readerPrefs.mode === 'horizontal'}
+                onClick={() => {
+                  setIsAutoScrolling(false);
+                  updateReaderPrefs({ mode: 'horizontal' });
+                }}
+                className={`rounded-md px-2 py-1 font-semibold transition ${
+                  readerPrefs.mode === 'horizontal'
+                    ? 'bg-emerald-500 text-zinc-950'
+                    : 'bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                }`}
+              >
+                Lật trang
+              </button>
+            </div>
+
+            {readerPrefs.mode === 'vertical' && (
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="flex items-center gap-1">
+                  <span className="font-medium text-slate-500 dark:text-slate-400">Khung:</span>
+                  {(['600px', '800px', '1000px', 'full'] as ReaderWidth[]).map((w) => (
+                    <button
+                      key={w}
+                      type="button"
+                      aria-pressed={readerPrefs.width === w}
+                      onClick={() => updateReaderPrefs({ width: w })}
+                      className={`rounded-md px-2 py-0.5 font-medium transition ${
+                        readerPrefs.width === w
+                          ? 'bg-emerald-500 text-zinc-950'
+                          : 'bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                      }`}
+                    >
+                      {w === 'full' ? '100%' : w}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    aria-pressed={isAutoScrolling}
+                    onClick={() => setIsAutoScrolling((prev) => !prev)}
+                    className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 font-semibold transition ${
+                      isAutoScrolling
+                        ? 'bg-emerald-500 text-zinc-950'
+                        : 'bg-white text-slate-700 hover:bg-slate-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700'
+                    }`}
+                  >
+                    {isAutoScrolling ? (
+                      <Pause className="h-3 w-3" />
+                    ) : (
+                      <Play className="h-3 w-3" />
+                    )}
+                    <span>{isAutoScrolling ? 'Dừng cuộn' : 'Tự động cuộn'}</span>
+                  </button>
+                  <select
+                    aria-label="Tốc độ tự động cuộn"
+                    value={readerPrefs.autoScrollSpeed}
+                    onChange={(e) =>
+                      updateReaderPrefs({
+                        autoScrollSpeed: e.target.value as AutoScrollSpeed,
+                      })
+                    }
+                    className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-xs font-medium text-slate-700 focus:border-emerald-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    <option value="slow">Chậm</option>
+                    <option value="medium">Vừa</option>
+                    <option value="fast">Nhanh</option>
+                  </select>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
       </header>
 
-      <div className="pt-14">
-        <div
-          data-testid="reader-image-strip"
-          onClick={(e) => {
-            const target = e.target as HTMLElement;
-            if (!target.closest('button, a, select')) {
-              setToolbarVisible((prev) => !prev);
-            }
-          }}
-          className="mx-auto flex w-full max-w-[800px] flex-col gap-0 bg-black"
-        >
-          {chapter.pages.map((page, index) => {
-            const isErrored = Boolean(erroredPages[page.id]);
-            const retryCount = retryCounts[page.id] ?? 0;
-            const imgSrc = appendRetryParam(page.imageUrl, retryCount);
-            const hasDimensions = page.width !== null && page.height !== null;
+      <div className="pt-24">
+        {readerPrefs.mode === 'horizontal' ? (
+          <div
+            data-testid="reader-paged-container"
+            className="mx-auto flex max-w-5xl flex-col items-center gap-3 px-2 sm:px-4"
+          >
+            {chapter.pages.length === 0 ? (
+              <p className="py-12 text-sm text-slate-500 dark:text-slate-400">
+                Chương này chưa có trang ảnh nào.
+              </p>
+            ) : (
+              (() => {
+                const safeIndex = Math.min(currentPagedIndex, chapter.pages.length - 1);
+                const page = chapter.pages[safeIndex];
+                const isErrored = Boolean(erroredPages[page.id]);
+                const retryCount = retryCounts[page.id] ?? 0;
+                const imgSrc = appendRetryParam(page.imageUrl, retryCount);
+                const hasDimensions = page.width !== null && page.height !== null;
 
-            return (
-              <div
-                key={page.id}
-                ref={(el) => {
-                  pageRefs.current[index] = el;
-                }}
-                data-page-index={index}
-                className="m-0 w-full p-0"
-              >
-                {isErrored ? (
-                  <div className="flex min-h-48 flex-col items-center justify-center gap-3 border-y border-slate-800 bg-slate-900 px-4 py-8 text-center text-slate-200">
-                    <AlertTriangle className="h-7 w-7 text-amber-400" />
-                    <p className="text-sm font-medium">
-                      Không tải được ảnh trang #{page.pageNumber}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => handleRetryImage(page.id)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                return (
+                  <>
+                    <div
+                      onClick={(e) => {
+                        const target = e.target as HTMLElement;
+                        if (!target.closest('button, a, select')) {
+                          setToolbarVisible((prev) => !prev);
+                        }
+                      }}
+                      className="flex min-h-[60vh] w-full items-center justify-center rounded-xl bg-black p-1"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" />
-                      <span>Tải lại ảnh</span>
-                    </button>
-                  </div>
-                ) : (
-                  <img
-                    src={imgSrc}
-                    alt={`${chapter.story.title} - Chương ${chapter.chapterNumber} - Trang ${page.pageNumber}`}
-                    width={hasDimensions ? (page.width ?? undefined) : undefined}
-                    height={hasDimensions ? (page.height ?? undefined) : undefined}
-                    style={
-                      hasDimensions
-                        ? { aspectRatio: `${page.width} / ${page.height}` }
-                        : undefined
-                    }
-                    loading={index < 3 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    onError={() =>
-                      setErroredPages((prev) => ({ ...prev, [page.id]: true }))
-                    }
-                    className="m-0 block h-auto w-full select-none"
-                  />
-                )}
-              </div>
-            );
-          })}
-        </div>
+                      {isErrored ? (
+                        <div className="flex min-h-48 flex-col items-center justify-center gap-3 px-4 py-8 text-center text-slate-200">
+                          <AlertTriangle className="h-7 w-7 text-amber-400" />
+                          <p className="text-sm font-medium">
+                            Không tải được ảnh trang #{page.pageNumber}
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => handleRetryImage(page.id)}
+                            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                          >
+                            <RefreshCw className="h-3.5 w-3.5" />
+                            <span>Tải lại ảnh</span>
+                          </button>
+                        </div>
+                      ) : (
+                        <img
+                          src={imgSrc}
+                          alt={`${chapter.story.title} - Chương ${chapter.chapterNumber} - Trang ${page.pageNumber}`}
+                          width={hasDimensions ? (page.width ?? undefined) : undefined}
+                          height={hasDimensions ? (page.height ?? undefined) : undefined}
+                          style={
+                            hasDimensions
+                              ? { aspectRatio: `${page.width} / ${page.height}` }
+                              : undefined
+                          }
+                          onError={() =>
+                            setErroredPages((prev) => ({ ...prev, [page.id]: true }))
+                          }
+                          className="mx-auto max-h-[calc(100vh-12rem)] w-auto max-w-full object-contain select-none"
+                        />
+                      )}
+                    </div>
+
+                    <div className="flex w-full max-w-md items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2 shadow-xs dark:border-slate-800 dark:bg-slate-900">
+                      <button
+                        type="button"
+                        onClick={goToPrevPage}
+                        disabled={safeIndex === 0 && chapter.prevChapterNumber === null}
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                      >
+                        <ChevronLeft className="h-4 w-4" />
+                        <span>Trang trước</span>
+                      </button>
+
+                      <span className="text-xs font-semibold text-slate-600 dark:text-slate-300">
+                        Trang {safeIndex + 1} / {chapter.pages.length}
+                      </span>
+
+                      <button
+                        type="button"
+                        onClick={goToNextPage}
+                        disabled={
+                          safeIndex >= chapter.pages.length - 1 &&
+                          chapter.nextChapterNumber === null
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 hover:bg-emerald-400 disabled:opacity-40"
+                      >
+                        <span>Trang sau</span>
+                        <ChevronRight className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </>
+                );
+              })()
+            )}
+          </div>
+        ) : (
+          <div
+            data-testid="reader-image-strip"
+            onClick={(e) => {
+              const target = e.target as HTMLElement;
+              if (!target.closest('button, a, select')) {
+                setToolbarVisible((prev) => !prev);
+              }
+            }}
+            className={`mx-auto flex w-full ${WIDTH_CLASS_MAP[readerPrefs.width]} flex-col gap-0 bg-black`}
+          >
+            {chapter.pages.map((page, index) => {
+              const isErrored = Boolean(erroredPages[page.id]);
+              const retryCount = retryCounts[page.id] ?? 0;
+              const imgSrc = appendRetryParam(page.imageUrl, retryCount);
+              const hasDimensions = page.width !== null && page.height !== null;
+
+              return (
+                <div
+                  key={page.id}
+                  ref={(el) => {
+                    pageRefs.current[index] = el;
+                  }}
+                  data-page-index={index}
+                  className="m-0 w-full p-0"
+                >
+                  {isErrored ? (
+                    <div className="flex min-h-48 flex-col items-center justify-center gap-3 border-y border-slate-800 bg-slate-900 px-4 py-8 text-center text-slate-200">
+                      <AlertTriangle className="h-7 w-7 text-amber-400" />
+                      <p className="text-sm font-medium">
+                        Không tải được ảnh trang #{page.pageNumber}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => handleRetryImage(page.id)}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        <span>Tải lại ảnh</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <img
+                      src={imgSrc}
+                      alt={`${chapter.story.title} - Chương ${chapter.chapterNumber} - Trang ${page.pageNumber}`}
+                      width={hasDimensions ? (page.width ?? undefined) : undefined}
+                      height={hasDimensions ? (page.height ?? undefined) : undefined}
+                      style={
+                        hasDimensions
+                          ? { aspectRatio: `${page.width} / ${page.height}` }
+                          : undefined
+                      }
+                      loading={index < 3 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      onError={() =>
+                        setErroredPages((prev) => ({ ...prev, [page.id]: true }))
+                      }
+                      className="m-0 block h-auto w-full select-none"
+                    />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
 
         <section
           aria-label="Trạm dừng cuối chương"

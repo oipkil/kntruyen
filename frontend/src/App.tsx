@@ -13,6 +13,7 @@ import AdminLayout from './pages/admin/AdminLayout';
 import AdminMonetizationPage from './pages/admin/AdminMonetizationPage';
 import AdminReportsPage from './pages/admin/AdminReportsPage';
 import AdminStoriesPage from './pages/admin/AdminStoriesPage';
+import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AuthPage from './pages/AuthPage';
 import ChapterReaderPage from './pages/ChapterReaderPage';
 import HomePage from './pages/HomePage';
@@ -43,6 +44,7 @@ export function AppRoutes() {
           <Route path="monetization" element={<AdminMonetizationPage />} />
           <Route path="comments" element={<AdminCommentsPage />} />
           <Route path="reports" element={<AdminReportsPage />} />
+          <Route path="users" element={<AdminUsersPage />} />
         </Route>
         <Route path="*" element={<NotFoundPage />} />
       </Route>

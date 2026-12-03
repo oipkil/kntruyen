@@ -6,7 +6,7 @@ import {
 } from '../lib/imageProcessor.js';
 import { prisma as defaultPrisma } from '../lib/prisma.js';
 import { AppError } from '../middlewares/errorHandler.js';
-import type { ChapterDetailDto, ChapterPageDto } from '../types/api.js';
+import type { AuthTokenPayload, ChapterDetailDto, ChapterPageDto } from '../types/api.js';
 
 export interface AdminChapterServiceDeps {
   prisma?: PrismaClient;
@@ -52,6 +52,15 @@ function normalizeOptionalTitle(value: string | null | undefined): string | null
   return trimmed.length > 0 ? trimmed : null;
 }
 
+function assertChapterStoryOwnership(
+  storyOwnerId: string | null | undefined,
+  actor?: AuthTokenPayload,
+): void {
+  if (actor?.role === 'TRANSLATOR' && storyOwnerId !== actor.sub) {
+    throw new AppError(403, 'FORBIDDEN', 'Bạn chỉ có thể quản lý chương của truyện do mình tạo.');
+  }
+}
+
 function mapPageDto(page: {
   id: string;
   pageNumber: number;
@@ -75,7 +84,10 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
   const uploadDir = deps?.uploadDir;
   const now = deps?.now ?? (() => Date.now());
 
-  async function getChapterDetailRecord(chapterId: string): Promise<AdminChapterDetailDto> {
+  async function getChapterDetailRecord(
+    chapterId: string,
+    actor?: AuthTokenPayload,
+  ): Promise<AdminChapterDetailDto> {
     const chapter = await db.chapter.findUnique({
       where: { id: chapterId },
       include: {
@@ -85,6 +97,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
             title: true,
             slug: true,
             coverUrl: true,
+            ownerId: true,
           },
         },
         pages: {
@@ -96,6 +109,8 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
     if (!chapter) {
       throw new AppError(404, 'CHAPTER_NOT_FOUND', 'Không tìm thấy chương truyện.');
     }
+
+    assertChapterStoryOwnership(chapter.story.ownerId, actor);
 
     const siblingChapters = await db.chapter.findMany({
       where: { storyId: chapter.storyId },
@@ -131,18 +146,22 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
   }
 
   return {
-    async getChapterById(id: string): Promise<AdminChapterDetailDto> {
-      return getChapterDetailRecord(id);
+    async getChapterById(id: string, actor?: AuthTokenPayload): Promise<AdminChapterDetailDto> {
+      return getChapterDetailRecord(id, actor);
     },
 
-    async createChapter(input: CreateChapterInput): Promise<AdminChapterDetailDto> {
+    async createChapter(
+      input: CreateChapterInput,
+      actor?: AuthTokenPayload,
+    ): Promise<AdminChapterDetailDto> {
       const story = await db.story.findUnique({
         where: { id: input.storyId },
-        select: { id: true },
+        select: { id: true, ownerId: true },
       });
       if (!story) {
         throw new AppError(404, 'STORY_NOT_FOUND', 'Không tìm thấy truyện.');
       }
+      assertChapterStoryOwnership(story.ownerId, actor);
 
       // EX-019: Newly created chapter has 0 pages, cannot be published immediately
       if (input.isPublished === true) {
@@ -191,10 +210,17 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       }
     },
 
-    async updateChapter(id: string, input: UpdateChapterInput): Promise<AdminChapterDetailDto> {
+    async updateChapter(
+      id: string,
+      input: UpdateChapterInput,
+      actor?: AuthTokenPayload,
+    ): Promise<AdminChapterDetailDto> {
       const existing = await db.chapter.findUnique({
         where: { id },
         include: {
+          story: {
+            select: { ownerId: true },
+          },
           pages: {
             select: { id: true },
           },
@@ -203,6 +229,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       if (!existing) {
         throw new AppError(404, 'CHAPTER_NOT_FOUND', 'Không tìm thấy chương truyện.');
       }
+      assertChapterStoryOwnership(existing.story?.ownerId, actor);
 
       if (
         input.chapterNumber !== undefined &&
@@ -275,10 +302,13 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       return getChapterDetailRecord(id);
     },
 
-    async deleteChapter(id: string): Promise<{ deleted: true }> {
+    async deleteChapter(id: string, actor?: AuthTokenPayload): Promise<{ deleted: true }> {
       const existing = await db.chapter.findUnique({
         where: { id },
         include: {
+          story: {
+            select: { ownerId: true },
+          },
           pages: {
             select: {
               imageUrl: true,
@@ -290,6 +320,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       if (!existing) {
         throw new AppError(404, 'CHAPTER_NOT_FOUND', 'Không tìm thấy chương truyện.');
       }
+      assertChapterStoryOwnership(existing.story?.ownerId, actor);
 
       const localFilesToDelete = existing.pages
         .filter((page) => page.isLocalUpload || page.imageUrl.startsWith('/uploads/'))
@@ -308,6 +339,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       chapterId: string,
       files: readonly UploadFileInput[],
       options?: { mode?: PageWriteMode; sortByName?: boolean },
+      actor?: AuthTokenPayload,
     ): Promise<ChapterPageDto[]> {
       if (files.length === 0) {
         throw new AppError(400, 'VALIDATION_ERROR', 'Vui lòng chọn ít nhất một file ảnh.');
@@ -316,6 +348,9 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       const existing = await db.chapter.findUnique({
         where: { id: chapterId },
         include: {
+          story: {
+            select: { ownerId: true },
+          },
           pages: {
             orderBy: { pageNumber: 'asc' },
           },
@@ -324,6 +359,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       if (!existing) {
         throw new AppError(404, 'CHAPTER_NOT_FOUND', 'Không tìm thấy chương truyện.');
       }
+      assertChapterStoryOwnership(existing.story?.ownerId, actor);
 
       const mode: PageWriteMode = options?.mode ?? 'replace';
 
@@ -390,10 +426,14 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       chapterId: string,
       urls: string[],
       mode: PageWriteMode = 'replace',
+      actor?: AuthTokenPayload,
     ): Promise<ChapterPageDto[]> {
       const existing = await db.chapter.findUnique({
         where: { id: chapterId },
         include: {
+          story: {
+            select: { ownerId: true },
+          },
           pages: {
             orderBy: { pageNumber: 'asc' },
           },
@@ -402,6 +442,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       if (!existing) {
         throw new AppError(404, 'CHAPTER_NOT_FOUND', 'Không tìm thấy chương truyện.');
       }
+      assertChapterStoryOwnership(existing.story?.ownerId, actor);
 
       const oldLocalFilesToDelete =
         mode === 'replace'
@@ -447,10 +488,17 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       return pages.map(mapPageDto);
     },
 
-    async reorderChapterPages(chapterId: string, pageIds: string[]): Promise<ChapterPageDto[]> {
+    async reorderChapterPages(
+      chapterId: string,
+      pageIds: string[],
+      actor?: AuthTokenPayload,
+    ): Promise<ChapterPageDto[]> {
       const existing = await db.chapter.findUnique({
         where: { id: chapterId },
         include: {
+          story: {
+            select: { ownerId: true },
+          },
           pages: {
             orderBy: { pageNumber: 'asc' },
           },
@@ -459,6 +507,7 @@ export function createAdminChapterService(deps?: AdminChapterServiceDeps) {
       if (!existing) {
         throw new AppError(404, 'CHAPTER_NOT_FOUND', 'Không tìm thấy chương truyện.');
       }
+      assertChapterStoryOwnership(existing.story?.ownerId, actor);
 
       if (existing.isPublished && pageIds.length === 0) {
         throw new AppError(

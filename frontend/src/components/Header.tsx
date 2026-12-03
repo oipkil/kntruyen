@@ -101,13 +101,13 @@ export default function Header() {
           <div className="hidden items-center gap-2 md:flex">
             {isAuthenticated && user ? (
               <>
-                {user.role === 'ADMIN' && (
+                {(user.role === 'ADMIN' || user.role === 'TRANSLATOR') && (
                   <Link
-                    to="/admin"
+                    to={user.role === 'ADMIN' ? '/admin' : '/admin/stories'}
                     className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-500/25 dark:text-amber-300"
                   >
                     <Shield className="h-3.5 w-3.5" />
-                    Quản trị
+                    {user.role === 'ADMIN' ? 'Quản trị' : 'Quản lý truyện'}
                   </Link>
                 )}
                 <span className="max-w-32 truncate text-sm font-semibold text-zinc-700 dark:text-zinc-200">
@@ -175,14 +175,14 @@ export default function Header() {
                   {user.displayName}
                 </span>
                 <div className="flex items-center gap-2">
-                  {user.role === 'ADMIN' && (
+                  {(user.role === 'ADMIN' || user.role === 'TRANSLATOR') && (
                     <Link
-                      to="/admin"
+                      to={user.role === 'ADMIN' ? '/admin' : '/admin/stories'}
                       onClick={() => setMobileOpen(false)}
                       className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300"
                     >
                       <Shield className="h-3.5 w-3.5" />
-                      Quản trị
+                      {user.role === 'ADMIN' ? 'Quản trị' : 'Quản lý truyện'}
                     </Link>
                   )}
                   <button

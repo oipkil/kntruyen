@@ -276,7 +276,10 @@ export function createAdminMonetizationService(deps?: AdminMonetizationServiceDe
       const data: AdminCommentDto[] = comments.map((comment) => ({
         id: comment.id,
         chapterId: comment.chapterId,
+        parentId: comment.parentId ?? null,
         content: comment.content,
+        likeCount: comment.likeCount ?? 0,
+        isLiked: false,
         createdAt: comment.createdAt.toISOString(),
         user: {
           id: comment.user.id,

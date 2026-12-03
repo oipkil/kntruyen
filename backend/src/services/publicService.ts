@@ -10,6 +10,7 @@ import type {
   PaginationMeta,
   PublicConfigDto,
   StoryDetailDto,
+  StoryMetaDto,
   StoryStatus,
   StorySummaryDto,
 } from '../types/api.js';
@@ -51,6 +52,68 @@ function parseSponsorUrls(raw: Prisma.JsonValue | null | undefined): string[] {
 
 function toIsoOrNull(date: Date | null | undefined): string | null {
   return date ? date.toISOString() : null;
+}
+
+function buildMetaDescription(title: string, description: string | null): string {
+  const cleaned = description ? description.replace(/\s+/g, ' ').trim() : '';
+  if (cleaned.length === 0) {
+    return `Đọc truyện ${title} miễn phí tại WedTruyen.`;
+  }
+  return cleaned.length > 200 ? `${cleaned.slice(0, 197)}...` : cleaned;
+}
+
+function mapStorySummaryDto(story: {
+  id: string;
+  title: string;
+  slug: string;
+  altTitle: string | null;
+  author: string | null;
+  coverUrl: string | null;
+  status: StoryStatus;
+  isFeatured: boolean;
+  totalViews: number;
+  ratingAvg?: number;
+  ratingCount?: number;
+  lastChapterAt: Date | null;
+  chapters: Array<{
+    id: string;
+    chapterNumber: number;
+    title: string | null;
+    publishedAt: Date | null;
+  }>;
+  storyGenres: Array<{
+    genre: {
+      id: string;
+      name: string;
+      slug: string;
+    };
+  }>;
+}): StorySummaryDto {
+  return {
+    id: story.id,
+    title: story.title,
+    slug: story.slug,
+    altTitle: story.altTitle,
+    author: story.author,
+    coverUrl: story.coverUrl,
+    status: story.status,
+    isFeatured: story.isFeatured,
+    totalViews: story.totalViews,
+    ratingAvg: story.ratingAvg ?? 0,
+    ratingCount: story.ratingCount ?? 0,
+    lastChapterAt: toIsoOrNull(story.lastChapterAt),
+    latestChapters: story.chapters.map((chapter) => ({
+      id: chapter.id,
+      chapterNumber: chapter.chapterNumber,
+      title: chapter.title,
+      publishedAt: toIsoOrNull(chapter.publishedAt),
+    })),
+    genres: story.storyGenres.map((sg) => ({
+      id: sg.genre.id,
+      name: sg.genre.name,
+      slug: sg.genre.slug,
+    })),
+  };
 }
 
 export function createPublicService(deps?: PublicServiceDeps) {
@@ -243,31 +306,7 @@ export function createPublicService(deps?: PublicServiceDeps) {
         db.story.count({ where }),
       ]);
 
-      const data: StorySummaryDto[] = stories.map((story) => ({
-        id: story.id,
-        title: story.title,
-        slug: story.slug,
-        altTitle: story.altTitle,
-        author: story.author,
-        coverUrl: story.coverUrl,
-        status: story.status,
-        isFeatured: story.isFeatured,
-        totalViews: story.totalViews,
-        ratingAvg: story.ratingAvg ?? 0,
-        ratingCount: story.ratingCount ?? 0,
-        lastChapterAt: toIsoOrNull(story.lastChapterAt),
-        latestChapters: story.chapters.map((chapter) => ({
-          id: chapter.id,
-          chapterNumber: chapter.chapterNumber,
-          title: chapter.title,
-          publishedAt: toIsoOrNull(chapter.publishedAt),
-        })),
-        genres: story.storyGenres.map((sg) => ({
-          id: sg.genre.id,
-          name: sg.genre.name,
-          slug: sg.genre.slug,
-        })),
-      }));
+      const data: StorySummaryDto[] = stories.map(mapStorySummaryDto);
 
       return {
         data,
@@ -345,6 +384,126 @@ export function createPublicService(deps?: PublicServiceDeps) {
           viewCount: chapter.viewCount,
           publishedAt: toIsoOrNull(chapter.publishedAt),
         })),
+      };
+    },
+
+    /**
+     * UC-24, BR-043: Up to 5 related public stories sharing at least 1 genre, prioritized by
+     * overlapping genre count DESC then totalViews DESC (or top 5 public stories if no genres).
+     */
+    async getRelatedStories(slug: string): Promise<StorySummaryDto[]> {
+      const source = await db.story.findFirst({
+        where: {
+          slug,
+          status: { in: PUBLIC_STORY_STATUSES },
+        },
+        include: {
+          storyGenres: {
+            select: {
+              genreId: true,
+            },
+          },
+        },
+      });
+
+      if (!source) {
+        throw new AppError(404, 'STORY_NOT_FOUND', 'Không tìm thấy truyện yêu cầu.');
+      }
+
+      const sourceGenreIds = new Set(source.storyGenres.map((sg) => sg.genreId));
+
+      const where: Prisma.StoryWhereInput = {
+        status: { in: PUBLIC_STORY_STATUSES },
+        id: { not: source.id },
+      };
+
+      if (sourceGenreIds.size > 0) {
+        where.storyGenres = {
+          some: {
+            genreId: { in: Array.from(sourceGenreIds) },
+          },
+        };
+      }
+
+      const candidates = await db.story.findMany({
+        where,
+        orderBy: [{ totalViews: 'desc' }, { createdAt: 'desc' }],
+        take: sourceGenreIds.size > 0 ? 30 : 5,
+        include: {
+          chapters: {
+            where: { isPublished: true },
+            orderBy: { chapterNumber: 'desc' },
+            take: 3,
+            select: {
+              id: true,
+              chapterNumber: true,
+              title: true,
+              publishedAt: true,
+            },
+          },
+          storyGenres: {
+            include: {
+              genre: {
+                select: {
+                  id: true,
+                  name: true,
+                  slug: true,
+                },
+              },
+            },
+          },
+        },
+      });
+
+      const ranked = [...candidates].sort((a, b) => {
+        const overlapA = a.storyGenres.reduce(
+          (count, sg) => count + (sourceGenreIds.has(sg.genre.id) ? 1 : 0),
+          0,
+        );
+        const overlapB = b.storyGenres.reduce(
+          (count, sg) => count + (sourceGenreIds.has(sg.genre.id) ? 1 : 0),
+          0,
+        );
+        if (overlapB !== overlapA) {
+          return overlapB - overlapA;
+        }
+        if (b.totalViews !== a.totalViews) {
+          return b.totalViews - a.totalViews;
+        }
+        return b.createdAt.getTime() - a.createdAt.getTime();
+      });
+
+      return ranked.slice(0, 5).map(mapStorySummaryDto);
+    },
+
+    /**
+     * UC-26: Public SEO OpenGraph metadata for a story.
+     */
+    async getStoryMeta(slug: string, baseUrl?: string): Promise<StoryMetaDto> {
+      const story = await db.story.findFirst({
+        where: {
+          slug,
+          status: { in: PUBLIC_STORY_STATUSES },
+        },
+        select: {
+          title: true,
+          slug: true,
+          description: true,
+          coverUrl: true,
+        },
+      });
+
+      if (!story) {
+        throw new AppError(404, 'STORY_NOT_FOUND', 'Không tìm thấy truyện yêu cầu.');
+      }
+
+      const prefix = baseUrl ? baseUrl.replace(/\/+$/, '') : '';
+      return {
+        title: story.title,
+        description: buildMetaDescription(story.title, story.description),
+        image: story.coverUrl ?? null,
+        url: `${prefix}/stories/${story.slug}`,
+        type: 'book',
       };
     },
 

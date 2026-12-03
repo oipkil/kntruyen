@@ -73,6 +73,28 @@ export function createPublicRouter({ publicService }: CreatePublicRouterOptions)
     }
   });
 
+  router.get('/stories/:slug/related', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { slug } = storySlugParamSchema.parse(req.params);
+      const data = await publicService.getRelatedStories(slug);
+      res.status(200).json({ data });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  router.get('/stories/:slug/meta', async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const { slug } = storySlugParamSchema.parse(req.params);
+      const host = req.get('host');
+      const baseUrl = host ? `${req.protocol}://${host}` : undefined;
+      const data = await publicService.getStoryMeta(slug, baseUrl);
+      res.status(200).json({ data });
+    } catch (err) {
+      next(err);
+    }
+  });
+
   router.get('/stories/:slug', async (req: Request, res: Response, next: NextFunction) => {
     try {
       const { slug } = storySlugParamSchema.parse(req.params);

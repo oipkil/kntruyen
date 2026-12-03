@@ -3,7 +3,7 @@ import type { AuthTokenPayload, UserRole } from '../types/api.js';
 
 export const JWT_EXPIRES_IN = '7d';
 
-const VALID_ROLES = new Set<UserRole>(['USER', 'ADMIN']);
+const VALID_ROLES = new Set<UserRole>(['USER', 'TRANSLATOR', 'ADMIN']);
 
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;

@@ -4,12 +4,12 @@ import { BookOpen, ChevronLeft, ChevronRight, Eye, Heart, ListOrdered, Play, Sea
 import BookmarkButton from '../components/BookmarkButton';
 import DonateModal from '../components/DonateModal';
 import StarRating from '../components/StarRating';
-import { formatViews } from '../components/StoryCard';
+import StoryCard, { formatViews } from '../components/StoryCard';
 import { usePublicConfig } from '../hooks/usePublicConfig';
 import { useReadingHistory } from '../hooks/useReadingHistory';
 import { useSponsorCooldown } from '../hooks/useSponsorCooldown';
-import { ApiError, apiClient } from '../services/apiClient';
-import type { ApiResponse, StoryDetailDto } from '../types/api';
+import { ApiError, apiClient, fetchRelatedStories } from '../services/apiClient';
+import type { ApiResponse, StoryDetailDto, StorySummaryDto } from '../types/api';
 import NotFoundPage from './NotFoundPage';
 
 const CHAPTERS_PER_PAGE = 30;
@@ -22,6 +22,7 @@ export default function StoryDetailPage() {
   const { navigateWithSponsor } = useSponsorCooldown(config.sponsor);
 
   const [story, setStory] = useState<StoryDetailDto | null>(null);
+  const [relatedStories, setRelatedStories] = useState<StorySummaryDto[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [notFound, setNotFound] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +41,7 @@ export default function StoryDetailPage() {
     setIsLoading(true);
     setNotFound(false);
     setError(null);
+    setRelatedStories([]);
     setChapterQuery('');
     setCurrentPage(1);
 
@@ -61,6 +63,18 @@ export default function StoryDetailPage() {
       .finally(() => {
         if (active) {
           setIsLoading(false);
+        }
+      });
+
+    fetchRelatedStories(slug)
+      .then((res) => {
+        if (active) {
+          setRelatedStories(res.data.slice(0, 5));
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setRelatedStories([]);
         }
       });
 
@@ -411,6 +425,23 @@ export default function StoryDetailPage() {
           </>
         )}
       </section>
+
+      {relatedStories.length > 0 && (
+        <section
+          aria-label="Truyện tương tự"
+          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6 dark:border-slate-800 dark:bg-slate-900"
+        >
+          <h2 className="mb-4 flex items-center gap-2 font-display text-lg font-bold text-slate-900 dark:text-white">
+            <BookOpen className="h-5 w-5 text-emerald-500" />
+            <span>Truyện tương tự</span>
+          </h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
+            {relatedStories.map((related) => (
+              <StoryCard key={related.id} story={related} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <DonateModal
         isOpen={donateOpen}

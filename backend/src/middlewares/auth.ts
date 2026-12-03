@@ -79,3 +79,30 @@ export function requireAdmin(req: Request, res: Response, next: NextFunction): v
 
   next();
 }
+
+/**
+ * UC-25, BR-041: Requires authenticated user with role === 'ADMIN' or 'TRANSLATOR'.
+ */
+export function requireStaff(req: Request, res: Response, next: NextFunction): void {
+  if (!req.user) {
+    requireAuth(req, res, (err) => {
+      if (err) {
+        next(err);
+        return;
+      }
+      if (!req.user || (req.user.role !== 'ADMIN' && req.user.role !== 'TRANSLATOR')) {
+        next(new AppError(403, 'FORBIDDEN', 'Bạn không có quyền truy cập khu vực quản trị.'));
+        return;
+      }
+      next();
+    });
+    return;
+  }
+
+  if (req.user.role !== 'ADMIN' && req.user.role !== 'TRANSLATOR') {
+    next(new AppError(403, 'FORBIDDEN', 'Bạn không có quyền truy cập khu vực quản trị.'));
+    return;
+  }
+
+  next();
+}

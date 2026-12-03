@@ -4,6 +4,7 @@ import { prisma as defaultPrisma } from '../lib/prisma.js';
 import { buildSearchText, normalizeVietnamese, slugify } from '../lib/text.js';
 import { AppError } from '../middlewares/errorHandler.js';
 import type {
+  AuthTokenPayload,
   GenreDto,
   PaginationMeta,
   StoryDetailDto,
@@ -66,6 +67,15 @@ function normalizeOptionalText(value: string | null | undefined): string | null 
   }
   const trimmed = value.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+function assertStoryOwnership(
+  storyOwnerId: string | null | undefined,
+  actor?: AuthTokenPayload,
+): void {
+  if (actor?.role === 'TRANSLATOR' && storyOwnerId !== actor.sub) {
+    throw new AppError(403, 'FORBIDDEN', 'Bạn chỉ có thể quản lý truyện do mình tạo.');
+  }
 }
 
 export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
@@ -156,6 +166,7 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
       totalViews: story.totalViews,
       ratingAvg: story.ratingAvg ?? 0,
       ratingCount: story.ratingCount ?? 0,
+      ownerId: story.ownerId ?? null,
       lastChapterAt: toIsoOrNull(story.lastChapterAt),
       genres,
       genreIds: genres.map((g) => g.id),
@@ -288,8 +299,13 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
 
     async listStories(
       input: AdminListStoriesInput,
+      actor?: AuthTokenPayload,
     ): Promise<{ data: StorySummaryDto[]; meta: PaginationMeta }> {
       const where: Prisma.StoryWhereInput = {};
+
+      if (actor?.role === 'TRANSLATOR') {
+        where.ownerId = actor.sub;
+      }
 
       if (input.status) {
         where.status = input.status;
@@ -341,6 +357,7 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
         totalViews: story.totalViews,
         ratingAvg: story.ratingAvg ?? 0,
         ratingCount: story.ratingCount ?? 0,
+        ownerId: story.ownerId ?? null,
         lastChapterAt: toIsoOrNull(story.lastChapterAt),
         latestChapters: story.chapters.map((ch) => ({
           id: ch.id,
@@ -368,11 +385,16 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
       };
     },
 
-    async getStoryById(id: string): Promise<AdminStoryDetailDto> {
-      return getStoryDetailRecord(id);
+    async getStoryById(id: string, actor?: AuthTokenPayload): Promise<AdminStoryDetailDto> {
+      const detail = await getStoryDetailRecord(id);
+      assertStoryOwnership(detail.ownerId, actor);
+      return detail;
     },
 
-    async createStory(input: CreateStoryInput): Promise<StoryDetailDto> {
+    async createStory(
+      input: CreateStoryInput,
+      actor?: AuthTokenPayload,
+    ): Promise<StoryDetailDto> {
       const title = input.title.trim();
       const altTitle = normalizeOptionalText(input.altTitle);
       const author = normalizeOptionalText(input.author);
@@ -382,6 +404,7 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
       const validGenreIds = await assertValidGenreIds(input.genreIds ?? []);
       const slug = await generateUniqueStorySlug(title);
       const searchText = buildSearchText(title, altTitle, author);
+      const ownerId = actor?.role === 'TRANSLATOR' ? actor.sub : null;
 
       const created = await db.$transaction(async (tx) => {
         const story = await tx.story.create({
@@ -393,6 +416,7 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
             description,
             coverUrl,
             searchText,
+            ownerId,
             status: input.status ?? 'ONGOING',
             isFeatured: input.isFeatured ?? false,
           },
@@ -424,17 +448,23 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
         totalViews: detail.totalViews,
         ratingAvg: detail.ratingAvg,
         ratingCount: detail.ratingCount,
+        ownerId: detail.ownerId,
         lastChapterAt: detail.lastChapterAt,
         genres: detail.genres,
         chapters: detail.chapters,
       };
     },
 
-    async updateStory(id: string, input: UpdateStoryInput): Promise<StoryDetailDto> {
+    async updateStory(
+      id: string,
+      input: UpdateStoryInput,
+      actor?: AuthTokenPayload,
+    ): Promise<StoryDetailDto> {
       const existing = await db.story.findUnique({ where: { id } });
       if (!existing) {
         throw new AppError(404, 'STORY_NOT_FOUND', 'Không tìm thấy truyện.');
       }
+      assertStoryOwnership(existing.ownerId, actor);
 
       const validGenreIds =
         input.genreIds !== undefined ? await assertValidGenreIds(input.genreIds) : undefined;
@@ -507,17 +537,23 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
         totalViews: detail.totalViews,
         ratingAvg: detail.ratingAvg,
         ratingCount: detail.ratingCount,
+        ownerId: detail.ownerId,
         lastChapterAt: detail.lastChapterAt,
         genres: detail.genres,
         chapters: detail.chapters,
       };
     },
 
-    async uploadStoryCover(id: string, buffer: Buffer): Promise<{ coverUrl: string }> {
+    async uploadStoryCover(
+      id: string,
+      buffer: Buffer,
+      actor?: AuthTokenPayload,
+    ): Promise<{ coverUrl: string }> {
       const existing = await db.story.findUnique({ where: { id } });
       if (!existing) {
         throw new AppError(404, 'STORY_NOT_FOUND', 'Không tìm thấy truyện.');
       }
+      assertStoryOwnership(existing.ownerId, actor);
 
       const processed = await processCoverImage(buffer, { uploadDir });
 
@@ -538,7 +574,7 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
       return { coverUrl: processed.imageUrl };
     },
 
-    async deleteStory(id: string): Promise<{ deleted: true }> {
+    async deleteStory(id: string, actor?: AuthTokenPayload): Promise<{ deleted: true }> {
       const existing = await db.story.findUnique({
         where: { id },
         include: {
@@ -558,6 +594,7 @@ export function createAdminStoryService(deps?: AdminStoryServiceDeps) {
       if (!existing) {
         throw new AppError(404, 'STORY_NOT_FOUND', 'Không tìm thấy truyện.');
       }
+      assertStoryOwnership(existing.ownerId, actor);
 
       const filesToDelete: string[] = [];
       if (existing.coverUrl && existing.coverUrl.startsWith('/uploads/')) {

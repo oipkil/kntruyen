@@ -1,4 +1,4 @@
-export type UserRole = 'USER' | 'ADMIN';
+export type UserRole = 'USER' | 'TRANSLATOR' | 'ADMIN';
 export type StoryStatus = 'ONGOING' | 'COMPLETED' | 'HIDDEN';
 export type BannerPosition = 'HOME_TOP' | 'CHAPTER_END';
 export type ReportReason = 'BROKEN_IMAGE' | 'WRONG_ORDER' | 'MISSING_PAGES' | 'OTHER';
@@ -41,6 +41,10 @@ export interface AuthUserDto {
   displayName: string;
   role: UserRole;
   notificationsSeenAt?: string | null;
+}
+
+export interface AdminUserDto extends AuthUserDto {
+  createdAt: string;
 }
 
 export interface AuthResponseDto {
@@ -140,13 +144,22 @@ export interface ReadingHistoryItemDto {
 export interface CommentDto {
   id: string;
   chapterId: string;
+  parentId?: string | null;
   content: string;
+  likeCount?: number;
+  isLiked?: boolean;
   createdAt: string;
   user: {
     id: string;
     displayName: string;
     role: UserRole;
   };
+  replies?: CommentDto[];
+}
+
+export interface ToggleCommentLikeDto {
+  liked: boolean;
+  likeCount: number;
 }
 
 export interface AdminCommentDto extends CommentDto {

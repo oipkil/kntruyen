@@ -1,4 +1,13 @@
-import type { ApiErrorResponse } from '../types/api';
+import type {
+  AdminUserDto,
+  ApiErrorResponse,
+  ApiResponse,
+  AuthUserDto,
+  CommentDto,
+  PaginatedResponse,
+  StorySummaryDto,
+  ToggleCommentLikeDto,
+} from '../types/api';
 
 export const AUTH_TOKEN_KEY = 'wedtruyen_auth_token';
 export const UNAUTHORIZED_EVENT = 'wedtruyen:unauthorized';
@@ -130,3 +139,56 @@ export const apiClient = {
   delete: <T>(path: string, options?: RequestOptions) =>
     apiRequest<T>(path, { ...options, method: 'DELETE' }),
 };
+
+export interface FetchAdminUsersParams {
+  q?: string;
+  role?: 'USER' | 'TRANSLATOR' | 'ADMIN' | '';
+  page?: number;
+  limit?: number;
+}
+
+export function createComment(
+  chapterId: string,
+  payload: { content: string; parentId?: string },
+): Promise<ApiResponse<CommentDto>> {
+  return apiClient.post<ApiResponse<CommentDto>>(`/chapters/${chapterId}/comments`, payload);
+}
+
+export function toggleCommentLike(
+  commentId: string,
+): Promise<ApiResponse<ToggleCommentLikeDto>> {
+  return apiClient.post<ApiResponse<ToggleCommentLikeDto>>(`/comments/${commentId}/like`);
+}
+
+export function fetchRelatedStories(slug: string): Promise<ApiResponse<StorySummaryDto[]>> {
+  return apiClient.get<ApiResponse<StorySummaryDto[]>>(`/stories/${slug}/related`, {
+    skipAuth: true,
+  });
+}
+
+export function fetchAdminUsers(
+  params: FetchAdminUsersParams = {},
+): Promise<PaginatedResponse<AdminUserDto>> {
+  const search = new URLSearchParams();
+  if (params.q && params.q.trim()) {
+    search.set('q', params.q.trim());
+  }
+  if (params.role) {
+    search.set('role', params.role);
+  }
+  if (params.page) {
+    search.set('page', String(params.page));
+  }
+  if (params.limit) {
+    search.set('limit', String(params.limit));
+  }
+  const qs = search.toString();
+  return apiClient.get<PaginatedResponse<AdminUserDto>>(`/admin/users${qs ? `?${qs}` : ''}`);
+}
+
+export function updateAdminUserRole(
+  userId: string,
+  role: 'USER' | 'TRANSLATOR',
+): Promise<ApiResponse<AuthUserDto>> {
+  return apiClient.patch<ApiResponse<AuthUserDto>>(`/admin/users/${userId}/role`, { role });
+}
