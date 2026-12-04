@@ -33,3 +33,4 @@
 | T21 | Frontend UI/UX Polish: Giảm rối mắt trên Card, tăng điểm nhấn Hero/Carousel Netflix và tối ưu chạm Mobile (`>= 44px` + Bottom Nav) | `gemini-4-hydrogen-medium` | Wave 12 | `DONE` |
 | T22 | Frontend Hero Fix: Thu gọn Hero Billboard và hiển thị rõ ảnh bìa truyện trên cả Mobile lẫn Desktop | `gemini-4-hydrogen-medium` | Wave 13 | `DONE` |
 | T23 | Frontend Layout: Học hỏi Asura Scans — Bố cục 2 cột (Main + Sticky Popular Sidebar), Latest Updates 2 chương mới & Quick Genres | `gemini-4-hydrogen-medium` | Wave 14 | `DONE` |
+| T24 | Frontend Visual Upgrade: Học hỏi bảng màu & điểm nhấn Asura Scans (nền Obsidian-Violet, điểm nhấn Tím-Emerald, Section Title Bar, Editor's Pick nổi bật) | `gemini-4-hydrogen-medium` | Wave 15 | `DONE` |

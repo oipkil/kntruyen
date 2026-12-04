@@ -6,11 +6,11 @@ import type { ApiResponse, RankedStoryDto } from '../types/api';
 import { formatViews } from './StoryCard';
 
 const RANK_BADGE_STYLES = [
-  'bg-amber-400 text-zinc-950 ring-2 ring-amber-300/60',
-  'bg-zinc-300 text-zinc-950 ring-2 ring-zinc-200/60',
-  'bg-orange-400 text-zinc-950 ring-2 ring-orange-300/60',
-  'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
-  'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
+  'bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 shadow-xs ring-1 ring-amber-300/60',
+  'bg-gradient-to-br from-purple-500 to-indigo-500 text-white shadow-xs ring-1 ring-purple-400/50',
+  'bg-gradient-to-br from-emerald-500 to-teal-600 text-zinc-950 shadow-xs ring-1 ring-emerald-400/50',
+  'bg-slate-200 text-zinc-800 dark:bg-[#221F33] dark:text-zinc-200',
+  'bg-slate-200 text-zinc-800 dark:bg-[#221F33] dark:text-zinc-200',
 ];
 
 interface TopRankingSectionProps {
@@ -43,10 +43,11 @@ export default function TopRankingSection({ variant = 'row' }: TopRankingSection
     return (
       <section
         aria-label="Top truyện tuần"
-        className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#181818]"
+        className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-purple-500/20 dark:bg-[#181624]"
       >
-        <div className="mb-3 flex items-center justify-between gap-2">
+        <div className="mb-3 flex items-center justify-between gap-2 border-b border-slate-200/80 pb-2.5 dark:border-purple-500/20">
           <h2 className="flex items-center gap-2 font-display text-base font-bold text-zinc-900 dark:text-white">
+            <span className="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-purple-500" />
             <Trophy className="h-4 w-4 text-amber-500" />
             <span>Top tuần này</span>
           </h2>
@@ -62,7 +63,7 @@ export default function TopRankingSection({ variant = 'row' }: TopRankingSection
             <li key={story.id}>
               <Link
                 to={`/stories/${story.slug}`}
-                className="group flex items-center gap-2.5 rounded-xl border border-transparent p-1.5 transition hover:border-emerald-500/40 hover:bg-zinc-50 dark:hover:bg-white/5"
+                className="group flex items-center gap-2.5 rounded-xl border border-transparent p-1.5 transition hover:border-purple-500/40 hover:bg-slate-50 dark:hover:border-purple-400/40 dark:hover:bg-[#221F33]/80"
               >
                 <span
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-display text-xs font-extrabold ${
@@ -106,8 +107,9 @@ export default function TopRankingSection({ variant = 'row' }: TopRankingSection
 
   return (
     <section aria-label="Top truyện tuần" className="space-y-3">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5 dark:border-purple-500/20">
         <h2 className="flex items-center gap-2 font-display text-lg font-bold text-zinc-900 dark:text-white">
+          <span className="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-purple-500" />
           <Trophy className="h-5 w-5 text-amber-500" />
           <span>Top tuần này</span>
         </h2>
@@ -123,7 +125,7 @@ export default function TopRankingSection({ variant = 'row' }: TopRankingSection
           <li key={story.id}>
             <Link
               to={`/stories/${story.slug}`}
-              className="group flex items-center gap-2.5 rounded-xl border border-zinc-200 bg-white p-2.5 shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-500/40"
+              className="group flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white p-2.5 shadow-xs transition hover:-translate-y-0.5 hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60"
             >
               <span
                 className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg font-display text-xs font-extrabold ${

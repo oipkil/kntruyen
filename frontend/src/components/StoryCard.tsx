@@ -22,7 +22,7 @@ export default function StoryCard({ story }: StoryCardProps) {
   const latestChapter = story.latestChapters[0];
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-zinc-200/90 bg-white shadow-xs transition duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-emerald-500/60 hover:shadow-[0_12px_28px_-8px_rgba(16,185,129,0.28)] dark:border-white/10 dark:bg-[#181818] dark:hover:border-emerald-500/60">
+    <article className="group flex flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-xs transition duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60">
       <Link
         to={`/stories/${story.slug}`}
         className="relative block aspect-[3/4] w-full overflow-hidden bg-zinc-200 dark:bg-zinc-800"
@@ -52,7 +52,7 @@ export default function StoryCard({ story }: StoryCardProps) {
                 Hoàn thành
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-zinc-950 uppercase shadow-xs">
+              <span className="inline-flex items-center gap-1 rounded-md bg-gradient-to-r from-purple-600 to-violet-500 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow-sm">
                 <Flame className="h-3 w-3" />
                 Hot
               </span>
@@ -102,15 +102,15 @@ export default function StoryCard({ story }: StoryCardProps) {
         {latestChapter ? (
           <Link
             to={`/stories/${story.slug}/chapters/${latestChapter.chapterNumber}`}
-            className="inline-flex min-h-[40px] items-center justify-between rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
+            className="inline-flex min-h-[40px] items-center justify-between rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/60 hover:bg-emerald-500/10 hover:text-emerald-700 dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-200 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
           >
             <span>Chương {latestChapter.chapterNumber}</span>
-            <span className="text-[10px] font-bold text-emerald-600 uppercase dark:text-emerald-400">
+            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 uppercase dark:text-emerald-400">
               Mới
             </span>
           </Link>
         ) : (
-          <span className="inline-flex min-h-[40px] items-center rounded-lg border border-zinc-200/60 bg-zinc-50 px-3 py-2 text-xs text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500">
+          <span className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-200/60 bg-slate-50 px-3 py-2 text-xs text-zinc-400 dark:border-purple-500/15 dark:bg-[#221F33]/60 dark:text-zinc-500">
             Đang cập nhật
           </span>
         )}

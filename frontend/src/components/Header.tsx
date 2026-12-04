@@ -42,7 +42,8 @@ export default function Header() {
   const ThemeIcon = theme === 'dark' ? Moon : theme === 'light' ? Sun : Monitor;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md dark:border-white/10 dark:bg-[#141414]/90">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-purple-500/20 dark:bg-[#0F0E17]/90">
+      <div className="h-[3px] w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-purple-600" />
       <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-12">
         <Link
           to="/"

@@ -85,7 +85,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-10">
-      <section className="relative flex min-h-[220px] items-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-[#141414] text-white shadow-lg sm:min-h-[290px] dark:border-white/10">
+      <section className="relative flex min-h-[220px] items-center overflow-hidden rounded-2xl border border-slate-200/80 bg-[#0F0E17] text-white shadow-lg sm:min-h-[290px] dark:border-purple-500/20">
         {spotlightStory?.coverUrl && (
           <img
             src={spotlightStory.coverUrl}
@@ -94,8 +94,8 @@ export default function HomePage() {
             className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-sm"
           />
         )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/85 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0F0E17] via-[#0F0E17]/85 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F0E17] via-transparent to-transparent" />
 
         <div className="relative flex w-full items-center justify-between gap-4 px-4 py-5 sm:gap-8 sm:px-8 sm:py-7">
           <div className="min-w-0 max-w-2xl flex-1 space-y-3 sm:space-y-4">
@@ -204,8 +204,9 @@ export default function HomePage() {
         <div className="min-w-0 space-y-8 lg:col-span-8 xl:col-span-9">
           {continueReadingItems.length > 0 && (
             <section aria-label="Đọc tiếp" className="space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5 dark:border-purple-500/20">
                 <h2 className="flex items-center gap-2 font-display text-lg font-bold text-zinc-900 dark:text-white">
+                  <span className="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-purple-500" />
                   <Clock className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                   <span>Đọc tiếp</span>
                 </h2>
@@ -216,7 +217,7 @@ export default function HomePage() {
                   <Link
                     key={item.storyId}
                     to={`/stories/${item.story?.slug}/chapters/${item.lastChapterNumber}`}
-                    className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md dark:border-white/10 dark:bg-[#181818] dark:hover:border-emerald-500/40"
+                    className="group flex items-center gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs transition hover:-translate-y-0.5 hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60"
                   >
                     <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
                       {item.story?.coverUrl ? (
@@ -286,7 +287,7 @@ export default function HomePage() {
                 {Array.from({ length: 8 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="h-32 animate-pulse rounded-xl bg-zinc-200 dark:bg-[#181818]"
+                    className="h-32 animate-pulse rounded-xl bg-slate-200 dark:bg-[#181624]"
                   />
                 ))}
               </div>
@@ -295,9 +296,10 @@ export default function HomePage() {
             <>
               {featuredStories.length > 0 && (
                 <section aria-label="Truyện nổi bật" className="space-y-3">
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5 dark:border-purple-500/20">
                     <h2 className="flex items-center gap-2 font-display text-lg font-bold text-zinc-900 dark:text-white">
-                      <Flame className="h-5 w-5 text-emerald-500" />
+                      <span className="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-purple-500" />
+                      <Flame className="h-5 w-5 text-purple-500" />
                       <span>Truyện nổi bật</span>
                     </h2>
                     <Link
@@ -345,9 +347,10 @@ export default function HomePage() {
               )}
 
               <section aria-label="Mới cập nhật" className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <h2 className="font-display text-lg font-bold text-zinc-900 dark:text-white">
-                    Mới cập nhật
+                <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5 dark:border-purple-500/20">
+                  <h2 className="flex items-center gap-2 font-display text-lg font-bold text-zinc-900 dark:text-white">
+                    <span className="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-purple-500" />
+                    <span>Mới cập nhật</span>
                   </h2>
                   <Link
                     to="/search?sort=latest"
@@ -357,7 +360,7 @@ export default function HomePage() {
                   </Link>
                 </div>
                 {latestStories.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+                  <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-zinc-500 dark:border-purple-500/25 dark:text-zinc-400">
                     Chưa có truyện nào được đăng tải.
                   </div>
                 ) : (
@@ -367,7 +370,7 @@ export default function HomePage() {
                       return (
                         <article
                           key={story.id}
-                          className="group flex gap-3 rounded-xl border border-zinc-200/90 bg-white p-2.5 shadow-xs transition hover:border-emerald-500/50 hover:shadow-md dark:border-white/10 dark:bg-[#181818] dark:hover:border-emerald-500/40"
+                          className="group flex gap-3 rounded-xl border border-slate-200/90 bg-white p-2.5 shadow-xs transition hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60"
                         >
                           <Link
                             to={`/stories/${story.slug}`}
@@ -413,7 +416,7 @@ export default function HomePage() {
                                   <Link
                                     key={chapter.id}
                                     to={`/stories/${story.slug}/chapters/${chapter.chapterNumber}`}
-                                    className="inline-flex min-h-[34px] items-center justify-between gap-2 rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-1 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
+                                    className="inline-flex min-h-[34px] items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/60 hover:bg-emerald-500/10 hover:text-emerald-700 dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-200 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
                                   >
                                     <span className="truncate">Chương {chapter.chapterNumber}</span>
                                     {idx === 0 && (
@@ -424,7 +427,7 @@ export default function HomePage() {
                                   </Link>
                                 ))
                               ) : (
-                                <span className="inline-flex min-h-[34px] items-center rounded-lg border border-zinc-200/60 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500">
+                                <span className="inline-flex min-h-[34px] items-center rounded-lg border border-slate-200/60 bg-slate-50 px-2.5 py-1 text-xs text-zinc-400 dark:border-purple-500/15 dark:bg-[#221F33]/60 dark:text-zinc-500">
                                   Đang cập nhật
                                 </span>
                               )}
@@ -446,13 +449,19 @@ export default function HomePage() {
           {editorPickStory && (
             <section
               aria-label="Đề xuất biên tập"
-              className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#181818]"
+              className="rounded-2xl border border-purple-200 bg-gradient-to-br from-purple-50 via-white to-emerald-50 p-4 shadow-xs dark:border-purple-500/30 dark:bg-gradient-to-br dark:from-purple-950/50 dark:via-[#181624] dark:to-emerald-950/30"
             >
-              <div className="mb-3 flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-emerald-500" />
-                <h2 className="font-display text-base font-bold text-zinc-900 dark:text-white">
-                  Đề xuất biên tập
-                </h2>
+              <div className="mb-3 flex items-center justify-between gap-2 border-b border-purple-200/70 pb-2.5 dark:border-purple-500/25">
+                <div className="flex items-center gap-2">
+                  <span className="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-purple-500" />
+                  <Sparkles className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                  <h2 className="font-display text-base font-bold text-zinc-900 dark:text-white">
+                    Đề xuất biên tập
+                  </h2>
+                </div>
+                <span className="shrink-0 rounded-md bg-purple-600 px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow-xs">
+                  Editor&apos;s Pick
+                </span>
               </div>
 
               <div className="flex gap-3">
@@ -506,10 +515,11 @@ export default function HomePage() {
           {quickGenres.length > 0 && (
             <section
               aria-label="Thể loại nổi bật"
-              className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#181818]"
+              className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs dark:border-purple-500/15 dark:bg-[#181624]"
             >
-              <div className="mb-3 flex items-center gap-2">
-                <Tag className="h-4 w-4 text-emerald-500" />
+              <div className="mb-3 flex items-center gap-2 border-b border-slate-200/80 pb-2.5 dark:border-purple-500/20">
+                <span className="h-5 w-1 rounded-full bg-gradient-to-b from-emerald-400 to-purple-500" />
+                <Tag className="h-4 w-4 text-purple-500 dark:text-purple-400" />
                 <h2 className="font-display text-base font-bold text-zinc-900 dark:text-white">
                   Thể loại nổi bật
                 </h2>
@@ -520,7 +530,7 @@ export default function HomePage() {
                   <Link
                     key={genre.id}
                     to={`/search?genre=${genre.slug}`}
-                    className="rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
+                    className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:border-purple-500 hover:bg-purple-500/10 hover:text-purple-600 dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-300 dark:hover:border-purple-400 dark:hover:bg-purple-500/15 dark:hover:text-purple-300"
                   >
                     {genre.name}
                   </Link>
