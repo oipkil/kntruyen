@@ -3,8 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
-  ChevronLeft,
-  ChevronRight,
   Flame,
   Sparkles,
 } from 'lucide-react';
@@ -17,20 +15,26 @@ interface SpotlightCarouselProps {
 export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
   const items = stories.slice(0, 8);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [dragOffset, setDragOffset] = useState(0);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const touchStartX = useRef<number | null>(null);
+  const pointerIdRef = useRef<number | null>(null);
+  const startXRef = useRef<number>(0);
+  const lastDeltaRef = useRef<number>(0);
+  const maxDeltaRef = useRef<number>(0);
+  const suppressClickRef = useRef<boolean>(false);
 
   const count = items.length;
   const safeIndex = count > 0 ? activeIndex % count : 0;
 
   useEffect(() => {
-    if (count <= 1 || isPaused) return;
+    if (count <= 1 || isHovered || isDragging) return;
     const timer = window.setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % count);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [count, isPaused]);
+  }, [count, isHovered, isDragging]);
 
   const goPrev = () => {
     if (count <= 1) return;
@@ -42,27 +46,105 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
     setActiveIndex((prev) => (prev + 1) % count);
   };
 
-  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
-    setIsPaused(true);
-    touchStartX.current = e.touches[0]?.clientX ?? null;
+  const resetDragState = () => {
+    pointerIdRef.current = null;
+    setIsDragging(false);
+    setDragOffset(0);
   };
 
-  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
-    setIsPaused(false);
-    if (touchStartX.current === null || count <= 1) {
-      touchStartX.current = null;
-      return;
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (count <= 1) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    pointerIdRef.current = e.pointerId;
+    startXRef.current = e.clientX;
+    lastDeltaRef.current = 0;
+    maxDeltaRef.current = 0;
+    suppressClickRef.current = false;
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerIdRef.current !== e.pointerId) return;
+
+    const rawDelta = e.clientX - startXRef.current;
+    lastDeltaRef.current = rawDelta;
+    const absDelta = Math.abs(rawDelta);
+    if (absDelta > maxDeltaRef.current) {
+      maxDeltaRef.current = absDelta;
     }
-    const endX = e.changedTouches[0]?.clientX;
-    if (typeof endX === 'number') {
-      const deltaX = endX - touchStartX.current;
-      if (deltaX >= 40) {
-        goPrev();
-      } else if (deltaX <= -40) {
-        goNext();
+
+    if (absDelta > 8) {
+      suppressClickRef.current = true;
+      if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+        try {
+          e.currentTarget.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore if pointer capture is unavailable in the current environment
+        }
       }
     }
-    touchStartX.current = null;
+
+    const clampedOffset = Math.max(-140, Math.min(140, rawDelta));
+    setDragOffset(clampedOffset);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerIdRef.current !== e.pointerId) return;
+
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture was already released
+      }
+    }
+
+    const deltaX = lastDeltaRef.current;
+    if (maxDeltaRef.current > 8) {
+      suppressClickRef.current = true;
+      window.setTimeout(() => {
+        suppressClickRef.current = false;
+      }, 0);
+    }
+
+    resetDragState();
+
+    if (deltaX <= -36) {
+      goNext();
+    } else if (deltaX >= 36) {
+      goPrev();
+    }
+  };
+
+  const handlePointerCancel = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerIdRef.current !== e.pointerId) return;
+
+    if (e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore if pointer capture was already released
+      }
+    }
+
+    suppressClickRef.current = false;
+    resetDragState();
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerIdRef.current !== e.pointerId) return;
+    if (!e.currentTarget.hasPointerCapture?.(e.pointerId)) {
+      resetDragState();
+    }
+  };
+
+  const handleTrackClickCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (suppressClickRef.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      suppressClickRef.current = false;
+    }
   };
 
   const handleImageError = (storyId: string) => {
@@ -122,11 +204,8 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
   return (
     <section
       aria-label="Tiêu điểm Webtoon"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-      onTouchCancel={() => setIsPaused(false)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-[#0F0E17] px-3 py-4 text-white shadow-xl sm:px-6 sm:py-6 dark:border-purple-500/20"
     >
       {activeStory.coverUrl && !failedImages[activeStory.id] && (
@@ -134,6 +213,7 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
           src={activeStory.coverUrl}
           alt=""
           aria-hidden="true"
+          draggable={false}
           className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-65 blur-[6px] transition-all duration-500"
         />
       )}
@@ -161,18 +241,18 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
         </div>
 
         <div className="relative flex items-center justify-center py-1 sm:py-2">
-          {count >= 2 && (
-            <button
-              type="button"
-              onClick={goPrev}
-              aria-label="Truyện trước"
-              className="absolute left-0 z-30 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:border-emerald-400/60 hover:bg-emerald-500 hover:text-zinc-950 sm:left-2"
-            >
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-          )}
-
-          <div className="flex items-center justify-center gap-2 sm:gap-5">
+          <div
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
+            onPointerLeave={handlePointerLeave}
+            onClickCapture={handleTrackClickCapture}
+            style={{ transform: `translateX(${dragOffset}px)` }}
+            className={`flex touch-pan-y select-none items-center justify-center gap-2 sm:gap-5 cursor-grab active:cursor-grabbing ${
+              isDragging ? '' : 'transition-transform duration-300 ease-out'
+            }`}
+          >
             {prevStory && (
               <button
                 key={`prev-${prevStory.id}`}
@@ -187,6 +267,7 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
                     alt={prevStory.title}
                     width={176}
                     height={256}
+                    draggable={false}
                     className="h-full w-full object-cover"
                     onError={() => handleImageError(prevStory.id)}
                   />
@@ -202,6 +283,7 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
             <Link
               key={`active-${activeStory.id}`}
               to={`/stories/${activeStory.slug}`}
+              draggable={false}
               className="group relative z-20 h-60 w-44 shrink-0 scale-100 overflow-hidden rounded-xl bg-zinc-900 shadow-2xl ring-2 ring-emerald-500/50 transition duration-300 hover:ring-emerald-400 sm:h-80 sm:w-56"
             >
               {activeStory.coverUrl && !failedImages[activeStory.id] ? (
@@ -210,6 +292,7 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
                   alt={activeStory.title}
                   width={224}
                   height={320}
+                  draggable={false}
                   className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   onError={() => handleImageError(activeStory.id)}
                 />
@@ -267,6 +350,7 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
                     alt={nextStory.title}
                     width={176}
                     height={256}
+                    draggable={false}
                     className="h-full w-full object-cover"
                     onError={() => handleImageError(nextStory.id)}
                   />
@@ -279,17 +363,6 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
               </button>
             )}
           </div>
-
-          {count >= 2 && (
-            <button
-              type="button"
-              onClick={goNext}
-              aria-label="Truyện tiếp theo"
-              className="absolute right-0 z-30 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:border-emerald-400/60 hover:bg-emerald-500 hover:text-zinc-950 sm:right-2"
-            >
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          )}
         </div>
 
         {count >= 2 && (

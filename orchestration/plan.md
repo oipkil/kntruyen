@@ -37,3 +37,4 @@
 | T25 | Frontend UI: Giới hạn Đọc tiếp 2 truyện, thêm nút xem tất cả lịch sử đọc (`/library?tab=history`) & thiết kế nút có khung kiểu Asura | `gemini-4-hydrogen-medium` | Wave 16 | `DONE` |
 | T26 | Frontend Spotlight Carousel: Thay Hero 1 truyện bằng Coverflow Carousel nhiều truyện lướt qua lại kiểu Asura Scans | `gemini-4-hydrogen-medium` | Wave 17 | `DONE` |
 | T27 | Frontend Spotlight Backdrop: Làm nền ảnh mờ của truyện đang chọn hiện rõ hơn giống lúc đầu | `gemini-4-hydrogen-medium` | Wave 18 | `DONE` |
+| T28 | Frontend Spotlight Swipe: Bỏ 2 nút trái/phải, nâng cấp lướt cảm ứng & kéo mượt theo ngón tay/chuột trong `SpotlightCarousel` | `gemini-4-hydrogen-medium` | Wave 19 | `DONE` |
