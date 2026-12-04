@@ -33,3 +33,4 @@
 | T26 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Spotlight Coverflow Carousel: 3-card coverflow lướt qua lại kiểu Asura Scans, vuốt mobile + dots + auto-slide, 44/44 tests pass |
 | T27 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Spotlight Backdrop: Làm rõ nền mờ `opacity-65 blur-[6px]` của truyện đang chọn, 44/44 tests pass |
 | T28 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Spotlight Interactive Swipe: Bỏ 2 nút mũi tên, kéo/vuốt mượt theo ngón tay bằng Pointer Events, 44/44 tests pass |
+| T29 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Spotlight Unified Transition: Stable `key={story.id}` Coverflow slide+scale + crossfade backdrop, 44/44 tests pass |

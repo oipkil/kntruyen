@@ -188,19 +188,6 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
     );
   }
 
-  const activeStory = items[safeIndex];
-  const prevIndex = (safeIndex - 1 + count) % count;
-  const nextIndex = (safeIndex + 1) % count;
-  const prevStory = count >= 2 ? items[prevIndex] : null;
-  const nextStory = count >= 2 ? items[nextIndex] : null;
-
-  const activeHasRating = (activeStory.ratingCount ?? 0) > 0;
-  const activeLatestChapter = activeStory.latestChapters[0];
-  const activeGenres = activeStory.genres
-    .slice(0, 2)
-    .map((g) => g.name)
-    .join(' · ');
-
   return (
     <section
       aria-label="Tiêu điểm Webtoon"
@@ -208,14 +195,19 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
       onMouseLeave={() => setIsHovered(false)}
       className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-[#0F0E17] px-3 py-4 text-white shadow-xl sm:px-6 sm:py-6 dark:border-purple-500/20"
     >
-      {activeStory.coverUrl && !failedImages[activeStory.id] && (
-        <img
-          src={activeStory.coverUrl}
-          alt=""
-          aria-hidden="true"
-          draggable={false}
-          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-65 blur-[6px] transition-all duration-500"
-        />
+      {items.map((story, idx) =>
+        story.coverUrl && !failedImages[story.id] ? (
+          <img
+            key={`bg-${story.id}`}
+            src={story.coverUrl}
+            alt=""
+            aria-hidden="true"
+            draggable={false}
+            className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-[6px] transition-opacity duration-500 ease-out ${
+              idx === safeIndex ? 'opacity-65' : 'opacity-0'
+            }`}
+          />
+        ) : null
       )}
       <div className="pointer-events-none absolute inset-0 bg-[#0F0E17]/25" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F0E17]/85 via-transparent to-[#0F0E17]/35" />
@@ -240,129 +232,150 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
           </Link>
         </div>
 
-        <div className="relative flex items-center justify-center py-1 sm:py-2">
-          <div
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={handlePointerUp}
-            onPointerCancel={handlePointerCancel}
-            onPointerLeave={handlePointerLeave}
-            onClickCapture={handleTrackClickCapture}
-            style={{ transform: `translateX(${dragOffset}px)` }}
-            className={`flex touch-pan-y select-none items-center justify-center gap-2 sm:gap-5 cursor-grab active:cursor-grabbing ${
-              isDragging ? '' : 'transition-transform duration-300 ease-out'
-            }`}
-          >
-            {prevStory && (
-              <button
-                key={`prev-${prevStory.id}`}
-                type="button"
-                onClick={() => setActiveIndex(prevIndex)}
-                aria-label={`Xem ${prevStory.title}`}
-                className="group relative h-48 w-32 shrink-0 scale-[0.82] cursor-pointer overflow-hidden rounded-xl border border-white/15 bg-zinc-900 opacity-60 shadow-lg transition duration-300 hover:opacity-85 sm:h-64 sm:w-44"
+        <div
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerCancel}
+          onPointerLeave={handlePointerLeave}
+          onClickCapture={handleTrackClickCapture}
+          className="relative flex h-64 w-full touch-pan-y select-none items-center justify-center overflow-hidden py-1 cursor-grab active:cursor-grabbing sm:h-84 sm:py-2"
+        >
+          {items.map((story, idx) => {
+            let diff = idx - safeIndex;
+            if (count > 2) {
+              if (diff > count / 2) diff -= count;
+              if (diff < -count / 2) diff += count;
+            }
+
+            const isCenter = diff === 0;
+            const isSide = Math.abs(diff) === 1;
+            const isOffstage = Math.abs(diff) >= 2;
+
+            let transform: string;
+            let opacity: number;
+            let zIndex: number;
+
+            if (isCenter) {
+              transform = `translateX(${dragOffset}px) scale(1)`;
+              opacity = 1;
+              zIndex = 20;
+            } else if (diff === -1) {
+              transform = `translateX(calc(-105% + ${dragOffset}px)) scale(0.82)`;
+              opacity = 0.6;
+              zIndex = 10;
+            } else if (diff === 1) {
+              transform = `translateX(calc(105% + ${dragOffset}px)) scale(0.82)`;
+              opacity = 0.6;
+              zIndex = 10;
+            } else {
+              transform = `translateX(${diff > 0 ? '185%' : '-185%'}) scale(0.68)`;
+              opacity = 0;
+              zIndex = 0;
+            }
+
+            const hasRating = (story.ratingCount ?? 0) > 0;
+            const latestChapter = story.latestChapters[0];
+            const genresText = story.genres
+              .slice(0, 2)
+              .map((g) => g.name)
+              .join(' · ');
+
+            return (
+              <Link
+                key={story.id}
+                to={`/stories/${story.slug}`}
+                draggable={false}
+                tabIndex={isOffstage ? -1 : 0}
+                aria-hidden={isOffstage || undefined}
+                aria-label={isSide ? `Xem ${story.title}` : undefined}
+                onClick={(e) => {
+                  if (!isCenter) {
+                    e.preventDefault();
+                    if (isSide) {
+                      setActiveIndex(idx);
+                    }
+                  }
+                }}
+                style={{
+                  position: 'absolute',
+                  transform,
+                  opacity,
+                  zIndex,
+                  pointerEvents: isOffstage ? 'none' : 'auto',
+                  transition: isDragging
+                    ? 'none'
+                    : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+                }}
+                className={`group h-60 w-44 shrink-0 overflow-hidden rounded-xl bg-zinc-900 sm:h-80 sm:w-56 ${
+                  isCenter
+                    ? 'shadow-2xl ring-2 ring-emerald-500/50 hover:ring-emerald-400'
+                    : 'cursor-pointer border border-white/15 shadow-lg hover:opacity-85'
+                }`}
               >
-                {prevStory.coverUrl && !failedImages[prevStory.id] ? (
+                {story.coverUrl && !failedImages[story.id] ? (
                   <img
-                    src={prevStory.coverUrl}
-                    alt={prevStory.title}
-                    width={176}
-                    height={256}
+                    src={story.coverUrl}
+                    alt={story.title}
+                    width={224}
+                    height={320}
                     draggable={false}
-                    className="h-full w-full object-cover"
-                    onError={() => handleImageError(prevStory.id)}
+                    className={`h-full w-full object-cover ${
+                      isCenter ? 'transition duration-500 group-hover:scale-105' : ''
+                    }`}
+                    onError={() => handleImageError(story.id)}
                   />
                 ) : (
-                  <div className="flex h-full w-full items-center justify-center text-zinc-500">
-                    <BookOpen className="h-8 w-8" />
+                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-zinc-400">
+                    <BookOpen className="h-10 w-10" />
+                    {isCenter && <span className="text-xs">Chưa có bìa</span>}
                   </div>
                 )}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-              </button>
-            )}
 
-            <Link
-              key={`active-${activeStory.id}`}
-              to={`/stories/${activeStory.slug}`}
-              draggable={false}
-              className="group relative z-20 h-60 w-44 shrink-0 scale-100 overflow-hidden rounded-xl bg-zinc-900 shadow-2xl ring-2 ring-emerald-500/50 transition duration-300 hover:ring-emerald-400 sm:h-80 sm:w-56"
-            >
-              {activeStory.coverUrl && !failedImages[activeStory.id] ? (
-                <img
-                  src={activeStory.coverUrl}
-                  alt={activeStory.title}
-                  width={224}
-                  height={320}
-                  draggable={false}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  onError={() => handleImageError(activeStory.id)}
+                {isCenter && (
+                  <div className="absolute top-2.5 left-2.5 z-10">
+                    {hasRating ? (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 text-xs font-bold text-amber-300 backdrop-blur-sm">
+                        <span>★</span>
+                        <span>{Number(story.ratingAvg ?? 0).toFixed(1)}</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 text-xs font-bold text-amber-300 backdrop-blur-sm">
+                        <Flame className="h-3 w-3 text-amber-300" />
+                        <span>Hot</span>
+                      </span>
+                    )}
+                  </div>
+                )}
+
+                <div
+                  className={`pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t ${
+                    isCenter
+                      ? 'h-32 from-black/95 via-black/45 to-transparent'
+                      : 'inset-0 from-black/75 via-transparent to-transparent'
+                  }`}
                 />
-              ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-zinc-400">
-                  <BookOpen className="h-10 w-10" />
-                  <span className="text-xs">Chưa có bìa</span>
-                </div>
-              )}
 
-              <div className="absolute top-2.5 left-2.5 z-10">
-                {activeHasRating ? (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 text-xs font-bold text-amber-300 backdrop-blur-sm">
-                    <span>★</span>
-                    <span>{Number(activeStory.ratingAvg ?? 0).toFixed(1)}</span>
-                  </span>
-                ) : (
-                  <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 text-xs font-bold text-amber-300 backdrop-blur-sm">
-                    <Flame className="h-3 w-3 text-amber-300" />
-                    <span>Hot</span>
-                  </span>
-                )}
-              </div>
-
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/45 to-transparent" />
-
-              <div className="absolute inset-x-0 bottom-0 z-10 space-y-1 p-3">
-                <p className="line-clamp-2 font-display text-sm leading-tight font-extrabold text-white drop-shadow sm:text-base">
-                  {activeStory.title}
-                </p>
-                {(activeLatestChapter || activeGenres) && (
-                  <p className="line-clamp-1 text-[11px] font-medium text-zinc-300">
-                    {[
-                      activeLatestChapter ? `Chương ${activeLatestChapter.chapterNumber}` : null,
-                      activeGenres || null,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                )}
-              </div>
-            </Link>
-
-            {nextStory && (
-              <button
-                key={`next-${nextStory.id}`}
-                type="button"
-                onClick={() => setActiveIndex(nextIndex)}
-                aria-label={`Xem ${nextStory.title}`}
-                className="group relative h-48 w-32 shrink-0 scale-[0.82] cursor-pointer overflow-hidden rounded-xl border border-white/15 bg-zinc-900 opacity-60 shadow-lg transition duration-300 hover:opacity-85 sm:h-64 sm:w-44"
-              >
-                {nextStory.coverUrl && !failedImages[nextStory.id] ? (
-                  <img
-                    src={nextStory.coverUrl}
-                    alt={nextStory.title}
-                    width={176}
-                    height={256}
-                    draggable={false}
-                    className="h-full w-full object-cover"
-                    onError={() => handleImageError(nextStory.id)}
-                  />
-                ) : (
-                  <div className="flex h-full w-full items-center justify-center text-zinc-500">
-                    <BookOpen className="h-8 w-8" />
+                {isCenter && (
+                  <div className="absolute inset-x-0 bottom-0 z-10 space-y-1 p-3">
+                    <p className="line-clamp-2 font-display text-sm leading-tight font-extrabold text-white drop-shadow sm:text-base">
+                      {story.title}
+                    </p>
+                    {(latestChapter || genresText) && (
+                      <p className="line-clamp-1 text-[11px] font-medium text-zinc-300">
+                        {[
+                          latestChapter ? `Chương ${latestChapter.chapterNumber}` : null,
+                          genresText || null,
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    )}
                   </div>
                 )}
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
-              </button>
-            )}
-          </div>
+              </Link>
+            );
+          })}
         </div>
 
         {count >= 2 && (
