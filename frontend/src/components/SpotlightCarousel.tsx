@@ -134,12 +134,11 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
           src={activeStory.coverUrl}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-45 blur-xl transition-all duration-500"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-65 blur-[6px] transition-all duration-500"
         />
       )}
-      <div className="pointer-events-none absolute inset-0 bg-[#0F0E17]/55" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F0E17] via-transparent to-[#0F0E17]/80" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0F0E17]/80 via-transparent to-[#0F0E17]/80" />
+      <div className="pointer-events-none absolute inset-0 bg-[#0F0E17]/25" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F0E17]/85 via-transparent to-[#0F0E17]/35" />
 
       <div className="relative z-10 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
