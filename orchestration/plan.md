@@ -29,3 +29,4 @@
 | T17 | Frontend V4B: Google Login, Forgot/Reset Password pages, Top Donate Leaderboard | `gemini-4-hydrogen-medium` | Wave 9 | `DONE` |
 | T18 | Frontend Rebrand: Đổi tên hiển thị trên web từ `WedTruyen` sang `KNTruyen` | `gemini-4-hydrogen-medium` | Wave 10 | `DONE` |
 | T19 | Backend Rebrand: Đổi tên thương hiệu SEO, Email & Donate mặc định sang `KNTruyen` | `gemini-4-neon-medium` | Wave 10 | `DONE` |
+| T20 | Frontend UI: Áp dụng bố cục, tỷ lệ khoảng cách và bảng màu phong cách Netflix (tông xanh lá Emerald) cho KNTruyen | `gemini-4-hydrogen-medium` | Wave 11 | `DONE` |

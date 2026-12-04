@@ -22,7 +22,7 @@ export default function StoryCard({ story }: StoryCardProps) {
   const latestChapter = story.latestChapters[0];
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-500/40">
+    <article className="group flex flex-col overflow-hidden rounded-lg border border-zinc-200/90 bg-white shadow-xs transition duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-emerald-500/60 hover:shadow-[0_12px_28px_-8px_rgba(16,185,129,0.28)] dark:border-white/10 dark:bg-[#181818] dark:hover:border-emerald-500/60">
       <Link
         to={`/stories/${story.slug}`}
         className="relative block aspect-[3/4] w-full overflow-hidden bg-zinc-200 dark:bg-zinc-800"
@@ -43,7 +43,7 @@ export default function StoryCard({ story }: StoryCardProps) {
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
         <div className="absolute top-2 left-2 flex flex-wrap gap-1">
           {story.isFeatured && (

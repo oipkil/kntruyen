@@ -24,3 +24,4 @@
 | T17 | Gemini 4 Hydrogen | 1 | 97/100 | Đạt | V4B Frontend: Google Login, Forgot/Reset Password, Top Donate Leaderboard, 44/44 frontend tests pass |
 | T18 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Frontend Rebrand: Đổi tên hiển thị sang `KNTruyen`, 44/44 frontend tests pass |
 | T19 | Gemini 4 Neon | 1 | 98/100 | Đạt | Backend Rebrand: Đổi SEO/Email/VietQR sang `KNTruyen`, 69/69 backend tests pass |
+| T20 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Netflix-inspired Emerald UI (`#141414`, Billboard Hero, Horizontal Carousel, `max-w-[1400px]`), 44/44 frontend tests pass |
