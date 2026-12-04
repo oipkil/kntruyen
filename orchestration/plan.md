@@ -35,3 +35,4 @@
 | T23 | Frontend Layout: Học hỏi Asura Scans — Bố cục 2 cột (Main + Sticky Popular Sidebar), Latest Updates 2 chương mới & Quick Genres | `gemini-4-hydrogen-medium` | Wave 14 | `DONE` |
 | T24 | Frontend Visual Upgrade: Học hỏi bảng màu & điểm nhấn Asura Scans (nền Obsidian-Violet, điểm nhấn Tím-Emerald, Section Title Bar, Editor's Pick nổi bật) | `gemini-4-hydrogen-medium` | Wave 15 | `DONE` |
 | T25 | Frontend UI: Giới hạn Đọc tiếp 2 truyện, thêm nút xem tất cả lịch sử đọc (`/library?tab=history`) & thiết kế nút có khung kiểu Asura | `gemini-4-hydrogen-medium` | Wave 16 | `DONE` |
+| T26 | Frontend Spotlight Carousel: Thay Hero 1 truyện bằng Coverflow Carousel nhiều truyện lướt qua lại kiểu Asura Scans | `gemini-4-hydrogen-medium` | Wave 17 | `DONE` |

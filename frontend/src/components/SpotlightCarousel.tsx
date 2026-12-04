@@ -1,0 +1,321 @@
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Flame,
+  Sparkles,
+} from 'lucide-react';
+import type { StorySummaryDto } from '../types/api';
+
+interface SpotlightCarouselProps {
+  stories: StorySummaryDto[];
+}
+
+export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
+  const items = stories.slice(0, 8);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
+  const touchStartX = useRef<number | null>(null);
+
+  const count = items.length;
+  const safeIndex = count > 0 ? activeIndex % count : 0;
+
+  useEffect(() => {
+    if (count <= 1 || isPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % count);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [count, isPaused]);
+
+  const goPrev = () => {
+    if (count <= 1) return;
+    setActiveIndex((prev) => (prev - 1 + count) % count);
+  };
+
+  const goNext = () => {
+    if (count <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % count);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    setIsPaused(true);
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    setIsPaused(false);
+    if (touchStartX.current === null || count <= 1) {
+      touchStartX.current = null;
+      return;
+    }
+    const endX = e.changedTouches[0]?.clientX;
+    if (typeof endX === 'number') {
+      const deltaX = endX - touchStartX.current;
+      if (deltaX >= 40) {
+        goPrev();
+      } else if (deltaX <= -40) {
+        goNext();
+      }
+    }
+    touchStartX.current = null;
+  };
+
+  const handleImageError = (storyId: string) => {
+    setFailedImages((prev) => ({ ...prev, [storyId]: true }));
+  };
+
+  if (count === 0) {
+    return (
+      <section
+        aria-label="Tiêu điểm Webtoon"
+        className="relative flex min-h-[220px] items-center overflow-hidden rounded-2xl border border-slate-200/80 bg-[#0F0E17] px-5 py-7 text-white shadow-lg sm:min-h-[260px] sm:px-8 dark:border-purple-500/20"
+      >
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-purple-950/60 via-[#0F0E17] to-emerald-950/40" />
+        <div className="relative max-w-2xl space-y-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-emerald-400 uppercase sm:px-3 sm:py-1 sm:text-[11px]">
+              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <span>Webtoon Cuộn Dọc</span>
+            </div>
+            <h1 className="font-display text-sm font-extrabold tracking-widest text-emerald-400 uppercase">
+              KNTruyen
+            </h1>
+          </div>
+          <p className="font-display text-xl leading-tight font-extrabold tracking-tight text-white sm:text-3xl">
+            Kho Webtoon Cuộn Dọc Tốc Độ Cao
+          </p>
+          <p className="line-clamp-2 max-w-xl text-xs text-zinc-300 sm:text-sm">
+            Đọc truyện tranh Webtoon tốc độ cao, tự động lưu tiến độ trên mọi thiết bị.
+          </p>
+          <div className="pt-1">
+            <Link
+              to="/search"
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-emerald-500 px-5 py-2 text-xs font-bold text-zinc-950 shadow-[0_8px_24px_-4px_rgba(16,185,129,0.5)] transition hover:bg-emerald-400 sm:min-h-[44px] sm:text-sm"
+            >
+              <span>Khám phá kho truyện</span>
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const activeStory = items[safeIndex];
+  const prevIndex = (safeIndex - 1 + count) % count;
+  const nextIndex = (safeIndex + 1) % count;
+  const prevStory = count >= 2 ? items[prevIndex] : null;
+  const nextStory = count >= 2 ? items[nextIndex] : null;
+
+  const activeHasRating = (activeStory.ratingCount ?? 0) > 0;
+  const activeLatestChapter = activeStory.latestChapters[0];
+  const activeGenres = activeStory.genres
+    .slice(0, 2)
+    .map((g) => g.name)
+    .join(' · ');
+
+  return (
+    <section
+      aria-label="Tiêu điểm Webtoon"
+      onMouseEnter={() => setIsPaused(true)}
+      onMouseLeave={() => setIsPaused(false)}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      onTouchCancel={() => setIsPaused(false)}
+      className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-[#0F0E17] px-3 py-4 text-white shadow-xl sm:px-6 sm:py-6 dark:border-purple-500/20"
+    >
+      {activeStory.coverUrl && !failedImages[activeStory.id] && (
+        <img
+          src={activeStory.coverUrl}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-45 blur-xl transition-all duration-500"
+        />
+      )}
+      <div className="pointer-events-none absolute inset-0 bg-[#0F0E17]/55" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F0E17] via-transparent to-[#0F0E17]/80" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0F0E17]/80 via-transparent to-[#0F0E17]/80" />
+
+      <div className="relative z-10 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 sm:gap-3">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-emerald-400 uppercase sm:px-3 sm:py-1 sm:text-[11px]">
+              <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+              <span>Tiêu điểm Webtoon</span>
+            </div>
+            <h1 className="font-display text-sm font-extrabold tracking-widest text-emerald-400 uppercase">
+              KNTruyen
+            </h1>
+          </div>
+
+          <Link
+            to="/search"
+            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm transition hover:border-emerald-400/60 hover:bg-emerald-500/20 hover:text-emerald-300"
+          >
+            <span>Khám phá →</span>
+          </Link>
+        </div>
+
+        <div className="relative flex items-center justify-center py-1 sm:py-2">
+          {count >= 2 && (
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Truyện trước"
+              className="absolute left-0 z-30 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:border-emerald-400/60 hover:bg-emerald-500 hover:text-zinc-950 sm:left-2"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+          )}
+
+          <div className="flex items-center justify-center gap-2 sm:gap-5">
+            {prevStory && (
+              <button
+                key={`prev-${prevStory.id}`}
+                type="button"
+                onClick={() => setActiveIndex(prevIndex)}
+                aria-label={`Xem ${prevStory.title}`}
+                className="group relative h-48 w-32 shrink-0 scale-[0.82] cursor-pointer overflow-hidden rounded-xl border border-white/15 bg-zinc-900 opacity-60 shadow-lg transition duration-300 hover:opacity-85 sm:h-64 sm:w-44"
+              >
+                {prevStory.coverUrl && !failedImages[prevStory.id] ? (
+                  <img
+                    src={prevStory.coverUrl}
+                    alt={prevStory.title}
+                    width={176}
+                    height={256}
+                    className="h-full w-full object-cover"
+                    onError={() => handleImageError(prevStory.id)}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-zinc-500">
+                    <BookOpen className="h-8 w-8" />
+                  </div>
+                )}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+              </button>
+            )}
+
+            <Link
+              key={`active-${activeStory.id}`}
+              to={`/stories/${activeStory.slug}`}
+              className="group relative z-20 h-60 w-44 shrink-0 scale-100 overflow-hidden rounded-xl bg-zinc-900 shadow-2xl ring-2 ring-emerald-500/50 transition duration-300 hover:ring-emerald-400 sm:h-80 sm:w-56"
+            >
+              {activeStory.coverUrl && !failedImages[activeStory.id] ? (
+                <img
+                  src={activeStory.coverUrl}
+                  alt={activeStory.title}
+                  width={224}
+                  height={320}
+                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                  onError={() => handleImageError(activeStory.id)}
+                />
+              ) : (
+                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-zinc-400">
+                  <BookOpen className="h-10 w-10" />
+                  <span className="text-xs">Chưa có bìa</span>
+                </div>
+              )}
+
+              <div className="absolute top-2.5 left-2.5 z-10">
+                {activeHasRating ? (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 text-xs font-bold text-amber-300 backdrop-blur-sm">
+                    <span>★</span>
+                    <span>{Number(activeStory.ratingAvg ?? 0).toFixed(1)}</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 text-xs font-bold text-amber-300 backdrop-blur-sm">
+                    <Flame className="h-3 w-3 text-amber-300" />
+                    <span>Hot</span>
+                  </span>
+                )}
+              </div>
+
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/95 via-black/45 to-transparent" />
+
+              <div className="absolute inset-x-0 bottom-0 z-10 space-y-1 p-3">
+                <p className="line-clamp-2 font-display text-sm leading-tight font-extrabold text-white drop-shadow sm:text-base">
+                  {activeStory.title}
+                </p>
+                {(activeLatestChapter || activeGenres) && (
+                  <p className="line-clamp-1 text-[11px] font-medium text-zinc-300">
+                    {[
+                      activeLatestChapter ? `Chương ${activeLatestChapter.chapterNumber}` : null,
+                      activeGenres || null,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
+              </div>
+            </Link>
+
+            {nextStory && (
+              <button
+                key={`next-${nextStory.id}`}
+                type="button"
+                onClick={() => setActiveIndex(nextIndex)}
+                aria-label={`Xem ${nextStory.title}`}
+                className="group relative h-48 w-32 shrink-0 scale-[0.82] cursor-pointer overflow-hidden rounded-xl border border-white/15 bg-zinc-900 opacity-60 shadow-lg transition duration-300 hover:opacity-85 sm:h-64 sm:w-44"
+              >
+                {nextStory.coverUrl && !failedImages[nextStory.id] ? (
+                  <img
+                    src={nextStory.coverUrl}
+                    alt={nextStory.title}
+                    width={176}
+                    height={256}
+                    className="h-full w-full object-cover"
+                    onError={() => handleImageError(nextStory.id)}
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-zinc-500">
+                    <BookOpen className="h-8 w-8" />
+                  </div>
+                )}
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+              </button>
+            )}
+          </div>
+
+          {count >= 2 && (
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Truyện tiếp theo"
+              className="absolute right-0 z-30 flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border border-white/15 bg-black/55 text-white backdrop-blur-md transition hover:border-emerald-400/60 hover:bg-emerald-500 hover:text-zinc-950 sm:right-2"
+            >
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          )}
+        </div>
+
+        {count >= 2 && (
+          <div className="flex items-center justify-center gap-1.5 pt-1" role="tablist" aria-label="Chọn truyện tiêu điểm">
+            {items.map((story, idx) => {
+              const isActive = idx === safeIndex;
+              return (
+                <button
+                  key={story.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Chuyển đến ${story.title}`}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`h-2 rounded-full transition-all ${
+                    isActive
+                      ? 'w-6 bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.7)]'
+                      : 'w-2 bg-white/30 hover:bg-white/60'
+                  }`}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

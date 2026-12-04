@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
-  ArrowRight,
   BookOpen,
   ChevronLeft,
   ChevronRight,
@@ -14,6 +13,7 @@ import {
   Tag,
 } from 'lucide-react';
 import PromoBannerSlot from '../components/PromoBannerSlot';
+import SpotlightCarousel from '../components/SpotlightCarousel';
 import TopRankingSection from '../components/TopRankingSection';
 import StoryCard from '../components/StoryCard';
 import { usePublicConfig } from '../hooks/usePublicConfig';
@@ -67,8 +67,29 @@ export default function HomePage() {
   };
 
   const continueReadingItems = history.filter((item) => item.story?.slug).slice(0, 2);
-  const spotlightStory = featuredStories[0] ?? latestStories[0] ?? null;
   const editorPickStory = featuredStories[1] ?? featuredStories[0] ?? null;
+
+  const spotlightStories = useMemo(() => {
+    const result: StorySummaryDto[] = [];
+    const seen = new Set<string>();
+    for (const story of featuredStories) {
+      if (!seen.has(story.id)) {
+        seen.add(story.id);
+        result.push(story);
+        if (result.length >= 8) return result;
+      }
+    }
+    if (result.length < 3) {
+      for (const story of latestStories) {
+        if (!seen.has(story.id)) {
+          seen.add(story.id);
+          result.push(story);
+          if (result.length >= 8) return result;
+        }
+      }
+    }
+    return result;
+  }, [featuredStories, latestStories]);
 
   const quickGenres = useMemo(() => {
     const map = new Map<string, GenreDto>();
@@ -85,118 +106,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-10">
-      <section className="relative flex min-h-[220px] items-center overflow-hidden rounded-2xl border border-slate-200/80 bg-[#0F0E17] text-white shadow-lg sm:min-h-[290px] dark:border-purple-500/20">
-        {spotlightStory?.coverUrl && (
-          <img
-            src={spotlightStory.coverUrl}
-            alt=""
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover opacity-45 blur-sm"
-          />
-        )}
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0F0E17] via-[#0F0E17]/85 to-transparent" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F0E17] via-transparent to-transparent" />
-
-        <div className="relative flex w-full items-center justify-between gap-4 px-4 py-5 sm:gap-8 sm:px-8 sm:py-7">
-          <div className="min-w-0 max-w-2xl flex-1 space-y-3 sm:space-y-4">
-            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-emerald-400 uppercase sm:gap-2 sm:px-3 sm:py-1 sm:text-[11px]">
-                <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
-                <span>{spotlightStory ? 'Tiêu điểm Webtoon' : 'Webtoon Cuộn Dọc'}</span>
-              </div>
-              <h1 className="font-display text-xs font-extrabold tracking-widest text-emerald-400 uppercase sm:text-sm">
-                KNTruyen
-              </h1>
-            </div>
-
-            {spotlightStory ? (
-              <div className="space-y-2 sm:space-y-3">
-                <p className="font-display line-clamp-2 text-lg leading-tight font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
-                  {spotlightStory.title}
-                </p>
-
-                <p className="line-clamp-2 max-w-xl text-xs text-zinc-300 sm:text-sm">
-                  {[
-                    spotlightStory.altTitle,
-                    spotlightStory.author ? `Tác giả: ${spotlightStory.author}` : null,
-                    spotlightStory.latestChapters[0]
-                      ? `Mới nhất: Chương ${spotlightStory.latestChapters[0].chapterNumber}`
-                      : null,
-                  ]
-                    .filter(Boolean)
-                    .join(' • ') ||
-                    'Đọc truyện tranh Webtoon tốc độ cao, tự động lưu tiến độ trên mọi thiết bị.'}
-                </p>
-
-                {spotlightStory.genres.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
-                    {spotlightStory.genres.slice(0, 4).map((g, idx) => (
-                      <span
-                        key={g.id}
-                        className={`rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-sm sm:px-2.5 sm:text-xs ${
-                          idx >= 2 ? 'hidden sm:inline-block' : ''
-                        }`}
-                      >
-                        {g.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-2">
-                <p className="font-display text-xl leading-tight font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
-                  Kho Webtoon Cuộn Dọc Tốc Độ Cao
-                </p>
-                <p className="line-clamp-2 max-w-xl text-xs text-zinc-300 sm:text-sm">
-                  Đọc truyện tranh Webtoon tốc độ cao, tự động lưu tiến độ trên mọi thiết bị.
-                </p>
-              </div>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2 pt-1 sm:gap-3">
-              {spotlightStory && (
-                <Link
-                  to={`/stories/${spotlightStory.slug}`}
-                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold whitespace-nowrap text-zinc-950 shadow-[0_8px_24px_-4px_rgba(16,185,129,0.5)] transition hover:bg-emerald-400 active:scale-[0.98] sm:min-h-[44px] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-sm"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
-                  <span>Đọc ngay</span>
-                </Link>
-              )}
-              <Link
-                to="/search"
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-white backdrop-blur-md transition hover:bg-white/20 sm:min-h-[44px] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
-              >
-                <span className="sm:hidden">Kho truyện</span>
-                <span className="hidden sm:inline">Khám phá kho truyện</span>
-                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </Link>
-            </div>
-          </div>
-
-          {spotlightStory && (
-            <Link
-              to={`/stories/${spotlightStory.slug}`}
-              className="h-36 w-26 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-zinc-800/80 shadow-2xl transition duration-300 hover:-translate-y-1 hover:border-emerald-500/60 sm:h-52 sm:w-38"
-            >
-              {spotlightStory.coverUrl ? (
-                <img
-                  src={spotlightStory.coverUrl}
-                  alt={spotlightStory.title}
-                  width={152}
-                  height={208}
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-zinc-400">
-                  <BookOpen className="h-8 w-8 sm:h-10 sm:w-10" />
-                </div>
-              )}
-            </Link>
-          )}
-        </div>
-      </section>
+      <SpotlightCarousel stories={spotlightStories} />
 
       <PromoBannerSlot banners={config.banners.homeTop} position="HOME_TOP" />
 
