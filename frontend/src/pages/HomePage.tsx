@@ -70,7 +70,7 @@ export default function HomePage() {
 
   return (
     <div className="space-y-10">
-      <section className="relative flex min-h-[340px] items-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-[#141414] text-white shadow-lg sm:min-h-[420px] dark:border-white/10">
+      <section className="relative flex min-h-[220px] items-center overflow-hidden rounded-2xl border border-zinc-200/80 bg-[#141414] text-white shadow-lg sm:min-h-[290px] dark:border-white/10">
         {spotlightStory?.coverUrl && (
           <img
             src={spotlightStory.coverUrl}
@@ -82,25 +82,25 @@ export default function HomePage() {
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#141414] via-[#141414]/85 to-transparent" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#141414] via-transparent to-transparent" />
 
-        <div className="relative flex w-full flex-col justify-between gap-8 px-6 py-8 sm:flex-row sm:items-center sm:px-10 sm:py-10">
-          <div className="max-w-2xl space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-3 py-1 text-[11px] font-bold tracking-wide text-emerald-400 uppercase">
-                <Sparkles className="h-3.5 w-3.5" />
+        <div className="relative flex w-full items-center justify-between gap-4 px-4 py-5 sm:gap-8 sm:px-8 sm:py-7">
+          <div className="min-w-0 max-w-2xl flex-1 space-y-3 sm:space-y-4">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-emerald-400 uppercase sm:gap-2 sm:px-3 sm:py-1 sm:text-[11px]">
+                <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 <span>{spotlightStory ? 'Tiêu điểm Webtoon' : 'Webtoon Cuộn Dọc'}</span>
               </div>
-              <h1 className="font-display text-sm font-extrabold tracking-widest text-emerald-400 uppercase">
+              <h1 className="font-display text-xs font-extrabold tracking-widest text-emerald-400 uppercase sm:text-sm">
                 KNTruyen
               </h1>
             </div>
 
             {spotlightStory ? (
-              <div className="space-y-3">
-                <p className="font-display text-2xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl">
+              <div className="space-y-2 sm:space-y-3">
+                <p className="font-display line-clamp-2 text-lg leading-tight font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
                   {spotlightStory.title}
                 </p>
 
-                <p className="line-clamp-2 max-w-xl text-sm text-zinc-300">
+                <p className="line-clamp-2 max-w-xl text-xs text-zinc-300 sm:text-sm">
                   {[
                     spotlightStory.altTitle,
                     spotlightStory.author ? `Tác giả: ${spotlightStory.author}` : null,
@@ -118,7 +118,7 @@ export default function HomePage() {
                     {spotlightStory.genres.slice(0, 4).map((g, idx) => (
                       <span
                         key={g.id}
-                        className={`rounded-md border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs font-medium text-zinc-200 backdrop-blur-sm ${
+                        className={`rounded-md border border-white/15 bg-white/10 px-2 py-0.5 text-[11px] font-medium text-zinc-200 backdrop-blur-sm sm:px-2.5 sm:text-xs ${
                           idx >= 2 ? 'hidden sm:inline-block' : ''
                         }`}
                       >
@@ -130,47 +130,54 @@ export default function HomePage() {
               </div>
             ) : (
               <div className="space-y-2">
-                <p className="font-display text-2xl leading-tight font-extrabold tracking-tight text-white sm:text-4xl">
+                <p className="font-display text-xl leading-tight font-extrabold tracking-tight text-white sm:text-3xl lg:text-4xl">
                   Kho Webtoon Cuộn Dọc Tốc Độ Cao
                 </p>
-                <p className="line-clamp-2 max-w-xl text-sm text-zinc-300">
+                <p className="line-clamp-2 max-w-xl text-xs text-zinc-300 sm:text-sm">
                   Đọc truyện tranh Webtoon tốc độ cao, tự động lưu tiến độ trên mọi thiết bị.
                 </p>
               </div>
             )}
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1 sm:gap-3">
               {spotlightStory && (
                 <Link
                   to={`/stories/${spotlightStory.slug}`}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_-4px_rgba(16,185,129,0.5)] transition hover:bg-emerald-400 active:scale-[0.98]"
+                  className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-2 text-xs font-bold whitespace-nowrap text-zinc-950 shadow-[0_8px_24px_-4px_rgba(16,185,129,0.5)] transition hover:bg-emerald-400 active:scale-[0.98] sm:min-h-[44px] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-sm"
                 >
-                  <Play className="h-4 w-4 fill-current" />
+                  <Play className="h-3.5 w-3.5 fill-current sm:h-4 sm:w-4" />
                   <span>Đọc ngay</span>
                 </Link>
               )}
               <Link
                 to="/search"
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3.5 py-2 text-xs font-semibold whitespace-nowrap text-white backdrop-blur-md transition hover:bg-white/20 sm:min-h-[44px] sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
               >
-                <span>Khám phá kho truyện</span>
-                <ArrowRight className="h-4 w-4" />
+                <span className="sm:hidden">Kho truyện</span>
+                <span className="hidden sm:inline">Khám phá kho truyện</span>
+                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               </Link>
             </div>
           </div>
 
-          {spotlightStory?.coverUrl && (
+          {spotlightStory && (
             <Link
               to={`/stories/${spotlightStory.slug}`}
-              className="hidden shrink-0 overflow-hidden rounded-xl border border-white/15 shadow-2xl transition duration-300 hover:-translate-y-1 hover:border-emerald-500/60 sm:block"
+              className="h-36 w-26 shrink-0 overflow-hidden rounded-xl border border-white/20 bg-zinc-800/80 shadow-2xl transition duration-300 hover:-translate-y-1 hover:border-emerald-500/60 sm:h-52 sm:w-38"
             >
-              <img
-                src={spotlightStory.coverUrl}
-                alt={spotlightStory.title}
-                width={176}
-                height={240}
-                className="h-60 w-44 object-cover"
-              />
+              {spotlightStory.coverUrl ? (
+                <img
+                  src={spotlightStory.coverUrl}
+                  alt={spotlightStory.title}
+                  width={152}
+                  height={208}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <div className="flex h-full w-full items-center justify-center text-zinc-400">
+                  <BookOpen className="h-8 w-8 sm:h-10 sm:w-10" />
+                </div>
+              )}
             </Link>
           )}
         </div>

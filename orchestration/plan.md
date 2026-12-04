@@ -31,3 +31,4 @@
 | T19 | Backend Rebrand: Đổi tên thương hiệu SEO, Email & Donate mặc định sang `KNTruyen` | `gemini-4-neon-medium` | Wave 10 | `DONE` |
 | T20 | Frontend UI: Áp dụng bố cục, tỷ lệ khoảng cách và bảng màu phong cách Netflix (tông xanh lá Emerald) cho KNTruyen | `gemini-4-hydrogen-medium` | Wave 11 | `DONE` |
 | T21 | Frontend UI/UX Polish: Giảm rối mắt trên Card, tăng điểm nhấn Hero/Carousel Netflix và tối ưu chạm Mobile (`>= 44px` + Bottom Nav) | `gemini-4-hydrogen-medium` | Wave 12 | `DONE` |
+| T22 | Frontend Hero Fix: Thu gọn Hero Billboard và hiển thị rõ ảnh bìa truyện trên cả Mobile lẫn Desktop | `gemini-4-hydrogen-medium` | Wave 13 | `DONE` |
