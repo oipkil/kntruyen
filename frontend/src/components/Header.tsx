@@ -90,7 +90,7 @@ export default function Header() {
             onClick={cycleTheme}
             aria-label={THEME_LABELS[theme]}
             title={THEME_LABELS[theme]}
-            className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             <ThemeIcon className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">
@@ -125,7 +125,7 @@ export default function Header() {
             ) : (
               <Link
                 to="/login"
-                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-emerald-400 active:scale-[0.98]"
+                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-emerald-400 active:scale-[0.98]"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Đăng nhập</span>
@@ -137,7 +137,7 @@ export default function Header() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label={mobileOpen ? 'Đóng menu' : 'Mở menu'}
-            className="inline-flex items-center rounded-full border border-zinc-200 p-1.5 text-zinc-700 hover:bg-zinc-100 md:hidden dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
+            className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-zinc-200 p-1.5 text-zinc-700 hover:bg-zinc-100 md:hidden dark:border-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-800"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -153,19 +153,19 @@ export default function Header() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tìm truyện, tác giả..."
               aria-label="Tìm truyện trên di động"
-              className="w-full rounded-full border border-zinc-200 bg-zinc-100 px-3.5 py-1.5 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+              className="min-h-[44px] w-full rounded-full border border-zinc-200 bg-zinc-100 px-3.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
             />
             <button
               type="submit"
-              className="rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-zinc-950"
+              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full bg-emerald-500 px-5 py-2 text-xs font-bold text-zinc-950"
             >
               Tìm
             </button>
           </form>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Link to="/library" onClick={() => setMobileOpen(false)} className="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:text-zinc-200">Tủ truyện</Link>
-            <Link to="/ranking" onClick={() => setMobileOpen(false)} className="rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:text-zinc-200">Xếp hạng</Link>
+            <Link to="/library" onClick={() => setMobileOpen(false)} className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:text-zinc-200">Tủ truyện</Link>
+            <Link to="/ranking" onClick={() => setMobileOpen(false)} className="inline-flex min-h-[44px] items-center rounded-full border border-zinc-200 px-4 py-2 text-xs font-semibold text-zinc-700 dark:border-zinc-800 dark:text-zinc-200">Xếp hạng</Link>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -179,7 +179,7 @@ export default function Header() {
                     <Link
                       to={user.role === 'ADMIN' ? '/admin' : '/admin/stories'}
                       onClick={() => setMobileOpen(false)}
-                      className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300"
+                      className="inline-flex min-h-[44px] items-center gap-1 rounded-full bg-amber-500/15 px-4 py-2 text-xs font-semibold text-amber-700 dark:text-amber-300"
                     >
                       <Shield className="h-3.5 w-3.5" />
                       {user.role === 'ADMIN' ? 'Quản trị' : 'Quản lý truyện'}
@@ -191,7 +191,7 @@ export default function Header() {
                       logout();
                       setMobileOpen(false);
                     }}
-                    className="inline-flex items-center gap-1 rounded-full border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:text-zinc-200"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-full border border-zinc-200 px-4 py-2 text-xs font-medium text-zinc-700 dark:border-zinc-800 dark:text-zinc-200"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Đăng xuất
@@ -202,7 +202,7 @@ export default function Header() {
               <Link
                 to="/login"
                 onClick={() => setMobileOpen(false)}
-                className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-4 py-1.5 text-xs font-bold text-zinc-950"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full bg-emerald-500 px-5 py-2 text-xs font-bold text-zinc-950"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 Đăng nhập

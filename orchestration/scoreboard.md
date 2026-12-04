@@ -25,3 +25,4 @@
 | T18 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Frontend Rebrand: Đổi tên hiển thị sang `KNTruyen`, 44/44 frontend tests pass |
 | T19 | Gemini 4 Neon | 1 | 98/100 | Đạt | Backend Rebrand: Đổi SEO/Email/VietQR sang `KNTruyen`, 69/69 backend tests pass |
 | T20 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Netflix-inspired Emerald UI (`#141414`, Billboard Hero, Horizontal Carousel, `max-w-[1400px]`), 44/44 frontend tests pass |
+| T21 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Senior UI/UX Polish: Tối giản badge StoryCard, floating carousel arrows, touch target >=44px & Mobile Bottom Nav, 44/44 tests pass |

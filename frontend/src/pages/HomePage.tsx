@@ -115,10 +115,12 @@ export default function HomePage() {
 
                 {spotlightStory.genres.length > 0 && (
                   <div className="flex flex-wrap gap-1.5">
-                    {spotlightStory.genres.slice(0, 4).map((g) => (
+                    {spotlightStory.genres.slice(0, 4).map((g, idx) => (
                       <span
                         key={g.id}
-                        className="rounded-md border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs font-medium text-zinc-200 backdrop-blur-sm"
+                        className={`rounded-md border border-white/15 bg-white/10 px-2.5 py-0.5 text-xs font-medium text-zinc-200 backdrop-blur-sm ${
+                          idx >= 2 ? 'hidden sm:inline-block' : ''
+                        }`}
                       >
                         {g.name}
                       </span>
@@ -141,7 +143,7 @@ export default function HomePage() {
               {spotlightStory && (
                 <Link
                   to={`/stories/${spotlightStory.slug}`}
-                  className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-bold text-zinc-950 shadow-md transition hover:bg-emerald-400 active:scale-[0.98]"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_-4px_rgba(16,185,129,0.5)] transition hover:bg-emerald-400 active:scale-[0.98]"
                 >
                   <Play className="h-4 w-4 fill-current" />
                   <span>Đọc ngay</span>
@@ -149,7 +151,7 @@ export default function HomePage() {
               )}
               <Link
                 to="/search"
-                className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
               >
                 <span>Khám phá kho truyện</span>
                 <ArrowRight className="h-4 w-4" />
@@ -188,7 +190,7 @@ export default function HomePage() {
               <Link
                 key={item.storyId}
                 to={`/stories/${item.story?.slug}/chapters/${item.lastChapterNumber}`}
-                className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-2.5 shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md dark:border-zinc-800 dark:bg-zinc-900 dark:hover:border-emerald-500/40"
+                className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md dark:border-white/10 dark:bg-[#181818] dark:hover:border-emerald-500/40"
               >
                 <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
                   {item.story?.coverUrl ? (
@@ -215,9 +217,9 @@ export default function HomePage() {
                       {Math.round(item.scrollPercent)}%
                     </span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
                     <div
-                      className="h-full rounded-full bg-emerald-500 transition-all"
+                      className="h-full rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-all"
                       style={{ width: `${Math.min(100, Math.max(0, item.scrollPercent))}%` }}
                     />
                   </div>
@@ -287,9 +289,9 @@ export default function HomePage() {
                   type="button"
                   onClick={() => scrollFeaturedRow('left')}
                   aria-label="Cuộn sang trái"
-                  className="absolute top-1/2 left-2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white opacity-0 shadow-lg backdrop-blur-md transition group-hover/row:opacity-100 hover:border-emerald-500/60 hover:bg-emerald-500 hover:text-zinc-950 md:flex"
+                  className="absolute inset-y-0 left-0 z-10 hidden w-11 items-center justify-center rounded-r-xl bg-black/60 text-white opacity-0 backdrop-blur-sm transition group-hover/row:opacity-100 hover:bg-emerald-500 hover:text-zinc-950 md:flex"
                 >
-                  <ChevronLeft className="h-5 w-5" />
+                  <ChevronLeft className="h-6 w-6" />
                 </button>
 
                 <div
@@ -310,9 +312,9 @@ export default function HomePage() {
                   type="button"
                   onClick={() => scrollFeaturedRow('right')}
                   aria-label="Cuộn sang phải"
-                  className="absolute top-1/2 right-2 z-10 hidden h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/15 bg-black/70 text-white opacity-0 shadow-lg backdrop-blur-md transition group-hover/row:opacity-100 hover:border-emerald-500/60 hover:bg-emerald-500 hover:text-zinc-950 md:flex"
+                  className="absolute inset-y-0 right-0 z-10 hidden w-11 items-center justify-center rounded-l-xl bg-black/60 text-white opacity-0 backdrop-blur-sm transition group-hover/row:opacity-100 hover:bg-emerald-500 hover:text-zinc-950 md:flex"
                 >
-                  <ChevronRight className="h-5 w-5" />
+                  <ChevronRight className="h-6 w-6" />
                 </button>
               </div>
             </section>

@@ -45,37 +45,39 @@ export default function StoryCard({ story }: StoryCardProps) {
 
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
 
-        <div className="absolute top-2 left-2 flex flex-wrap gap-1">
-          {story.isFeatured && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow-xs">
-              <Flame className="h-3 w-3" />
-              Hot
-            </span>
-          )}
-          <span
-            className={`rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-wide uppercase backdrop-blur-sm ${
-              story.status === 'COMPLETED'
-                ? 'bg-emerald-500 text-zinc-950'
-                : 'bg-zinc-950/75 text-white'
-            }`}
-          >
-            {story.status === 'COMPLETED' ? 'Hoàn thành' : 'Đang ra'}
-          </span>
-        </div>
-
-        <div className="absolute right-2 bottom-2 flex items-center gap-1.5">
-          {(story.ratingCount ?? 0) > 0 && (
-            <div className="inline-flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-medium text-amber-300 backdrop-blur-sm">
-              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-              <span>
-                {Number(story.ratingAvg ?? 0).toFixed(1)} ({story.ratingCount})
+        {(story.status === 'COMPLETED' || story.isFeatured) && (
+          <div className="absolute top-2 left-2">
+            {story.status === 'COMPLETED' ? (
+              <span className="inline-flex items-center rounded-md bg-emerald-500 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-zinc-950 uppercase shadow-xs">
+                Hoàn thành
               </span>
-            </div>
-          )}
-          <div className="inline-flex items-center gap-1 rounded-md bg-black/70 px-1.5 py-0.5 text-[11px] font-medium text-zinc-100 backdrop-blur-sm">
+            ) : (
+              <span className="inline-flex items-center gap-1 rounded-md bg-amber-500 px-1.5 py-0.5 text-[10px] font-bold tracking-wide text-zinc-950 uppercase shadow-xs">
+                <Flame className="h-3 w-3" />
+                Hot
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className="absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-medium text-zinc-100 backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1">
             <Eye className="h-3 w-3 text-emerald-400" />
             <span>{formatViews(story.totalViews)}</span>
-          </div>
+          </span>
+          {(story.ratingCount ?? 0) > 0 && (
+            <>
+              <span aria-hidden="true" className="text-zinc-400">
+                ·
+              </span>
+              <span className="inline-flex items-center gap-1 text-amber-300">
+                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
+                <span>
+                  {Number(story.ratingAvg ?? 0).toFixed(1)} ({story.ratingCount})
+                </span>
+              </span>
+            </>
+          )}
         </div>
       </Link>
 
@@ -100,7 +102,7 @@ export default function StoryCard({ story }: StoryCardProps) {
         {latestChapter ? (
           <Link
             to={`/stories/${story.slug}/chapters/${latestChapter.chapterNumber}`}
-            className="inline-flex items-center justify-between rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-1.5 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
+            className="inline-flex min-h-[40px] items-center justify-between rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-2 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
           >
             <span>Chương {latestChapter.chapterNumber}</span>
             <span className="text-[10px] font-bold text-emerald-600 uppercase dark:text-emerald-400">
@@ -108,7 +110,7 @@ export default function StoryCard({ story }: StoryCardProps) {
             </span>
           </Link>
         ) : (
-          <span className="rounded-lg border border-zinc-200/60 bg-zinc-50 px-2.5 py-1.5 text-xs text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500">
+          <span className="inline-flex min-h-[40px] items-center rounded-lg border border-zinc-200/60 bg-zinc-50 px-3 py-2 text-xs text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500">
             Đang cập nhật
           </span>
         )}
