@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertCircle,
@@ -11,6 +11,7 @@ import {
   Play,
   RefreshCw,
   Sparkles,
+  Tag,
 } from 'lucide-react';
 import PromoBannerSlot from '../components/PromoBannerSlot';
 import TopRankingSection from '../components/TopRankingSection';
@@ -18,7 +19,7 @@ import StoryCard from '../components/StoryCard';
 import { usePublicConfig } from '../hooks/usePublicConfig';
 import { useReadingHistory } from '../hooks/useReadingHistory';
 import { apiClient } from '../services/apiClient';
-import type { PaginatedResponse, StorySummaryDto } from '../types/api';
+import type { GenreDto, PaginatedResponse, StorySummaryDto } from '../types/api';
 
 export default function HomePage() {
   const { config } = usePublicConfig();
@@ -67,6 +68,20 @@ export default function HomePage() {
 
   const continueReadingItems = history.filter((item) => item.story?.slug).slice(0, 6);
   const spotlightStory = featuredStories[0] ?? latestStories[0] ?? null;
+  const editorPickStory = featuredStories[1] ?? featuredStories[0] ?? null;
+
+  const quickGenres = useMemo(() => {
+    const map = new Map<string, GenreDto>();
+    for (const story of [...featuredStories, ...latestStories]) {
+      for (const genre of story.genres) {
+        if (!map.has(genre.slug)) {
+          map.set(genre.slug, genre);
+          if (map.size >= 10) return Array.from(map.values());
+        }
+      }
+    }
+    return Array.from(map.values());
+  }, [featuredStories, latestStories]);
 
   return (
     <div className="space-y-10">
@@ -183,176 +198,338 @@ export default function HomePage() {
         </div>
       </section>
 
-      {continueReadingItems.length > 0 && (
-        <section aria-label="Đọc tiếp" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 font-display text-lg font-bold text-zinc-900 dark:text-white">
-              <Clock className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-              <span>Đọc tiếp</span>
-            </h2>
-          </div>
+      <PromoBannerSlot banners={config.banners.homeTop} position="HOME_TOP" />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {continueReadingItems.map((item) => (
-              <Link
-                key={item.storyId}
-                to={`/stories/${item.story?.slug}/chapters/${item.lastChapterNumber}`}
-                className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md dark:border-white/10 dark:bg-[#181818] dark:hover:border-emerald-500/40"
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
+        <div className="min-w-0 space-y-8 lg:col-span-8 xl:col-span-9">
+          {continueReadingItems.length > 0 && (
+            <section aria-label="Đọc tiếp" className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="flex items-center gap-2 font-display text-lg font-bold text-zinc-900 dark:text-white">
+                  <Clock className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+                  <span>Đọc tiếp</span>
+                </h2>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {continueReadingItems.map((item) => (
+                  <Link
+                    key={item.storyId}
+                    to={`/stories/${item.story?.slug}/chapters/${item.lastChapterNumber}`}
+                    className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-3 shadow-xs transition hover:-translate-y-0.5 hover:border-emerald-500/50 hover:shadow-md dark:border-white/10 dark:bg-[#181818] dark:hover:border-emerald-500/40"
+                  >
+                    <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
+                      {item.story?.coverUrl ? (
+                        <img
+                          src={item.story.coverUrl}
+                          alt={item.story.title}
+                          width={48}
+                          height={64}
+                          loading="lazy"
+                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center text-zinc-400">
+                          <BookOpen className="h-5 w-5" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="min-w-0 flex-1 space-y-1.5">
+                      <p className="truncate font-display text-sm font-bold text-zinc-900 group-hover:text-emerald-600 dark:text-zinc-100 dark:group-hover:text-emerald-400">
+                        {item.story?.title ?? 'Truyện đang đọc'}
+                      </p>
+                      <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+                        <span>Chương {item.lastChapterNumber}</span>
+                        <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                          {Math.round(item.scrollPercent)}%
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+                        <div
+                          className="h-full rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-all"
+                          style={{ width: `${Math.min(100, Math.max(0, item.scrollPercent))}%` }}
+                        />
+                      </div>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {error ? (
+            <section
+              role="alert"
+              className="flex flex-col items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center dark:border-rose-900/50 dark:bg-rose-950/30"
+            >
+              <AlertCircle className="h-8 w-8 text-rose-600 dark:text-rose-400" />
+              <div className="space-y-1">
+                <p className="text-sm font-semibold text-rose-900 dark:text-rose-200">
+                  Không thể tải danh sách truyện
+                </p>
+                <p className="text-xs text-rose-700 dark:text-rose-300">{error}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => void loadStories()}
+                className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
               >
-                <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
-                  {item.story?.coverUrl ? (
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Thử lại</span>
+              </button>
+            </section>
+          ) : isLoading ? (
+            <section className="space-y-4">
+              <div className="h-6 w-48 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {Array.from({ length: 8 }).map((_, idx) => (
+                  <div
+                    key={idx}
+                    className="h-32 animate-pulse rounded-xl bg-zinc-200 dark:bg-[#181818]"
+                  />
+                ))}
+              </div>
+            </section>
+          ) : (
+            <>
+              {featuredStories.length > 0 && (
+                <section aria-label="Truyện nổi bật" className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="flex items-center gap-2 font-display text-lg font-bold text-zinc-900 dark:text-white">
+                      <Flame className="h-5 w-5 text-emerald-500" />
+                      <span>Truyện nổi bật</span>
+                    </h2>
+                    <Link
+                      to="/search?sort=views"
+                      className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                    >
+                      Xem nhiều nhất →
+                    </Link>
+                  </div>
+
+                  <div className="group/row relative">
+                    <button
+                      type="button"
+                      onClick={() => scrollFeaturedRow('left')}
+                      aria-label="Cuộn sang trái"
+                      className="absolute inset-y-0 left-0 z-10 hidden w-11 items-center justify-center rounded-r-xl bg-black/60 text-white opacity-0 backdrop-blur-sm transition group-hover/row:opacity-100 hover:bg-emerald-500 hover:text-zinc-950 md:flex"
+                    >
+                      <ChevronLeft className="h-6 w-6" />
+                    </button>
+
+                    <div
+                      ref={featuredRowRef}
+                      className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:gap-4"
+                    >
+                      {featuredStories.map((story) => (
+                        <div
+                          key={story.id}
+                          className="w-[155px] shrink-0 snap-start sm:w-[180px] lg:w-[195px]"
+                        >
+                          <StoryCard story={story} />
+                        </div>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => scrollFeaturedRow('right')}
+                      aria-label="Cuộn sang phải"
+                      className="absolute inset-y-0 right-0 z-10 hidden w-11 items-center justify-center rounded-l-xl bg-black/60 text-white opacity-0 backdrop-blur-sm transition group-hover/row:opacity-100 hover:bg-emerald-500 hover:text-zinc-950 md:flex"
+                    >
+                      <ChevronRight className="h-6 w-6" />
+                    </button>
+                  </div>
+                </section>
+              )}
+
+              <section aria-label="Mới cập nhật" className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-display text-lg font-bold text-zinc-900 dark:text-white">
+                    Mới cập nhật
+                  </h2>
+                  <Link
+                    to="/search?sort=latest"
+                    className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                  >
+                    Xem tất cả →
+                  </Link>
+                </div>
+                {latestStories.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+                    Chưa có truyện nào được đăng tải.
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {latestStories.map((story) => {
+                      const recentChapters = story.latestChapters.slice(0, 2);
+                      return (
+                        <article
+                          key={story.id}
+                          className="group flex gap-3 rounded-xl border border-zinc-200/90 bg-white p-2.5 shadow-xs transition hover:border-emerald-500/50 hover:shadow-md dark:border-white/10 dark:bg-[#181818] dark:hover:border-emerald-500/40"
+                        >
+                          <Link
+                            to={`/stories/${story.slug}`}
+                            className="relative h-28 w-20 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800"
+                          >
+                            {story.coverUrl ? (
+                              <img
+                                src={story.coverUrl}
+                                alt={story.title}
+                                width={80}
+                                height={112}
+                                loading="lazy"
+                                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                              />
+                            ) : (
+                              <div className="flex h-full w-full items-center justify-center text-zinc-400">
+                                <BookOpen className="h-6 w-6" />
+                              </div>
+                            )}
+                          </Link>
+
+                          <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                            <div className="min-w-0">
+                              <Link
+                                to={`/stories/${story.slug}`}
+                                className="line-clamp-2 font-display text-sm leading-snug font-bold text-zinc-900 transition group-hover:text-emerald-600 dark:text-zinc-100 dark:group-hover:text-emerald-400"
+                              >
+                                {story.title}
+                              </Link>
+                              {story.genres.length > 0 && (
+                                <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                                  {story.genres
+                                    .slice(0, 2)
+                                    .map((g) => g.name)
+                                    .join(' · ')}
+                                </p>
+                              )}
+                            </div>
+
+                            <div className="flex flex-col gap-1.5">
+                              {recentChapters.length > 0 ? (
+                                recentChapters.map((chapter, idx) => (
+                                  <Link
+                                    key={chapter.id}
+                                    to={`/stories/${story.slug}/chapters/${chapter.chapterNumber}`}
+                                    className="inline-flex min-h-[34px] items-center justify-between gap-2 rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-1 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
+                                  >
+                                    <span className="truncate">Chương {chapter.chapterNumber}</span>
+                                    {idx === 0 && (
+                                      <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 uppercase dark:text-emerald-400">
+                                        Mới
+                                      </span>
+                                    )}
+                                  </Link>
+                                ))
+                              ) : (
+                                <span className="inline-flex min-h-[34px] items-center rounded-lg border border-zinc-200/60 bg-zinc-50 px-2.5 py-1 text-xs text-zinc-400 dark:border-zinc-800 dark:bg-zinc-800/50 dark:text-zinc-500">
+                                  Đang cập nhật
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
+            </>
+          )}
+        </div>
+
+        <aside className="space-y-6 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
+          <TopRankingSection variant="sidebar" />
+
+          {editorPickStory && (
+            <section
+              aria-label="Đề xuất biên tập"
+              className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#181818]"
+            >
+              <div className="mb-3 flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-emerald-500" />
+                <h2 className="font-display text-base font-bold text-zinc-900 dark:text-white">
+                  Đề xuất biên tập
+                </h2>
+              </div>
+
+              <div className="flex gap-3">
+                <Link
+                  to={`/stories/${editorPickStory.slug}`}
+                  className="h-24 w-16 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800"
+                >
+                  {editorPickStory.coverUrl ? (
                     <img
-                      src={item.story.coverUrl}
-                      alt={item.story.title}
+                      src={editorPickStory.coverUrl}
+                      alt={editorPickStory.title}
+                      width={64}
+                      height={96}
                       loading="lazy"
-                      className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                      className="h-full w-full object-cover"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-zinc-400">
                       <BookOpen className="h-5 w-5" />
                     </div>
                   )}
-                </div>
-
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <p className="truncate font-display text-sm font-bold text-zinc-900 group-hover:text-emerald-600 dark:text-zinc-100 dark:group-hover:text-emerald-400">
-                    {item.story?.title ?? 'Truyện đang đọc'}
-                  </p>
-                  <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-                    <span>Chương {item.lastChapterNumber}</span>
-                    <span className="font-semibold text-emerald-600 dark:text-emerald-400">
-                      {Math.round(item.scrollPercent)}%
-                    </span>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
-                    <div
-                      className="h-full rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-all"
-                      style={{ width: `${Math.min(100, Math.max(0, item.scrollPercent))}%` }}
-                    />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      <PromoBannerSlot banners={config.banners.homeTop} position="HOME_TOP" />
-
-      <TopRankingSection />
-
-      {error ? (
-        <section
-          role="alert"
-          className="flex flex-col items-center gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-6 text-center dark:border-rose-900/50 dark:bg-rose-950/30"
-        >
-          <AlertCircle className="h-8 w-8 text-rose-600 dark:text-rose-400" />
-          <div className="space-y-1">
-            <p className="text-sm font-semibold text-rose-900 dark:text-rose-200">
-              Không thể tải danh sách truyện
-            </p>
-            <p className="text-xs text-rose-700 dark:text-rose-300">{error}</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => void loadStories()}
-            className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700"
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-            <span>Thử lại</span>
-          </button>
-        </section>
-      ) : isLoading ? (
-        <section className="space-y-4">
-          <div className="h-6 w-48 animate-pulse rounded bg-zinc-200 dark:bg-zinc-800" />
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-            {Array.from({ length: 12 }).map((_, idx) => (
-              <div
-                key={idx}
-                className="aspect-[3/4] animate-pulse rounded-lg bg-zinc-200 dark:bg-[#181818]"
-              />
-            ))}
-          </div>
-        </section>
-      ) : (
-        <>
-          {featuredStories.length > 0 && (
-            <section aria-label="Truyện nổi bật" className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="flex items-center gap-2 font-display text-lg font-bold text-zinc-900 dark:text-white">
-                  <Flame className="h-5 w-5 text-emerald-500" />
-                  <span>Truyện nổi bật</span>
-                </h2>
-                <Link
-                  to="/search?sort=views"
-                  className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
-                >
-                  Xem nhiều nhất →
                 </Link>
-              </div>
 
-              <div className="group/row relative">
-                <button
-                  type="button"
-                  onClick={() => scrollFeaturedRow('left')}
-                  aria-label="Cuộn sang trái"
-                  className="absolute inset-y-0 left-0 z-10 hidden w-11 items-center justify-center rounded-r-xl bg-black/60 text-white opacity-0 backdrop-blur-sm transition group-hover/row:opacity-100 hover:bg-emerald-500 hover:text-zinc-950 md:flex"
-                >
-                  <ChevronLeft className="h-6 w-6" />
-                </button>
-
-                <div
-                  ref={featuredRowRef}
-                  className="no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2 sm:gap-4"
-                >
-                  {featuredStories.map((story) => (
-                    <div
-                      key={story.id}
-                      className="w-[155px] shrink-0 snap-start sm:w-[185px] lg:w-[205px]"
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                  <div>
+                    <Link
+                      to={`/stories/${editorPickStory.slug}`}
+                      className="line-clamp-2 font-display text-sm leading-snug font-bold text-zinc-900 hover:text-emerald-600 dark:text-zinc-100 dark:hover:text-emerald-400"
                     >
-                      <StoryCard story={story} />
-                    </div>
-                  ))}
-                </div>
+                      {editorPickStory.title}
+                    </Link>
+                    <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500 dark:text-zinc-400">
+                      {editorPickStory.author
+                        ? `Tác giả: ${editorPickStory.author}`
+                        : editorPickStory.altTitle || 'Truyện chọn lọc đáng đọc'}
+                    </p>
+                  </div>
 
-                <button
-                  type="button"
-                  onClick={() => scrollFeaturedRow('right')}
-                  aria-label="Cuộn sang phải"
-                  className="absolute inset-y-0 right-0 z-10 hidden w-11 items-center justify-center rounded-l-xl bg-black/60 text-white opacity-0 backdrop-blur-sm transition group-hover/row:opacity-100 hover:bg-emerald-500 hover:text-zinc-950 md:flex"
-                >
-                  <ChevronRight className="h-6 w-6" />
-                </button>
+                  <Link
+                    to={`/stories/${editorPickStory.slug}`}
+                    className="inline-flex min-h-[34px] w-fit items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-zinc-950 transition hover:bg-emerald-400"
+                  >
+                    <Play className="h-3 w-3 fill-current" />
+                    <span>Đọc ngay</span>
+                  </Link>
+                </div>
               </div>
             </section>
           )}
 
-          <section aria-label="Mới cập nhật" className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="font-display text-lg font-bold text-zinc-900 dark:text-white">
-                Mới cập nhật
-              </h2>
-              <Link
-                to="/search?sort=latest"
-                className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
-              >
-                Xem tất cả →
-              </Link>
-            </div>
-            {latestStories.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-                Chưa có truyện nào được đăng tải.
+          {quickGenres.length > 0 && (
+            <section
+              aria-label="Thể loại nổi bật"
+              className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#181818]"
+            >
+              <div className="mb-3 flex items-center gap-2">
+                <Tag className="h-4 w-4 text-emerald-500" />
+                <h2 className="font-display text-base font-bold text-zinc-900 dark:text-white">
+                  Thể loại nổi bật
+                </h2>
               </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
-                {latestStories.map((story) => (
-                  <StoryCard key={story.id} story={story} />
+
+              <div className="flex flex-wrap gap-1.5">
+                {quickGenres.map((genre) => (
+                  <Link
+                    key={genre.id}
+                    to={`/search?genre=${genre.slug}`}
+                    className="rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700 transition hover:border-emerald-500/50 hover:bg-emerald-50 hover:text-emerald-700 dark:border-zinc-800 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:border-emerald-500/40 dark:hover:bg-emerald-950/40 dark:hover:text-emerald-300"
+                  >
+                    {genre.name}
+                  </Link>
                 ))}
               </div>
-            )}
-          </section>
-        </>
-      )}
+            </section>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

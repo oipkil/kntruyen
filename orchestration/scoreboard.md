@@ -27,3 +27,4 @@
 | T20 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Netflix-inspired Emerald UI (`#141414`, Billboard Hero, Horizontal Carousel, `max-w-[1400px]`), 44/44 frontend tests pass |
 | T21 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Senior UI/UX Polish: Tối giản badge StoryCard, floating carousel arrows, touch target >=44px & Mobile Bottom Nav, 44/44 tests pass |
 | T22 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Hero Billboard Fix: Thu gọn chiều cao và hiển thị rõ ảnh bìa truyện trên cả Mobile & Desktop, 44/44 tests pass |
+| T23 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Asura Scans Layout: 2 cột Main + Sticky Popular Sidebar, Latest Updates 2 chương mới, Editor's Pick & Quick Genres, 44/44 tests pass |

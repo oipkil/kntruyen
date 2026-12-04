@@ -32,3 +32,4 @@
 | T20 | Frontend UI: Áp dụng bố cục, tỷ lệ khoảng cách và bảng màu phong cách Netflix (tông xanh lá Emerald) cho KNTruyen | `gemini-4-hydrogen-medium` | Wave 11 | `DONE` |
 | T21 | Frontend UI/UX Polish: Giảm rối mắt trên Card, tăng điểm nhấn Hero/Carousel Netflix và tối ưu chạm Mobile (`>= 44px` + Bottom Nav) | `gemini-4-hydrogen-medium` | Wave 12 | `DONE` |
 | T22 | Frontend Hero Fix: Thu gọn Hero Billboard và hiển thị rõ ảnh bìa truyện trên cả Mobile lẫn Desktop | `gemini-4-hydrogen-medium` | Wave 13 | `DONE` |
+| T23 | Frontend Layout: Học hỏi Asura Scans — Bố cục 2 cột (Main + Sticky Popular Sidebar), Latest Updates 2 chương mới & Quick Genres | `gemini-4-hydrogen-medium` | Wave 14 | `DONE` |

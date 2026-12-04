@@ -13,7 +13,11 @@ const RANK_BADGE_STYLES = [
   'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200',
 ];
 
-export default function TopRankingSection() {
+interface TopRankingSectionProps {
+  variant?: 'row' | 'sidebar';
+}
+
+export default function TopRankingSection({ variant = 'row' }: TopRankingSectionProps) {
   const [items, setItems] = useState<RankedStoryDto[]>([]);
 
   useEffect(() => {
@@ -33,6 +37,71 @@ export default function TopRankingSection() {
 
   if (items.length === 0) {
     return null;
+  }
+
+  if (variant === 'sidebar') {
+    return (
+      <section
+        aria-label="Top truyện tuần"
+        className="rounded-2xl border border-zinc-200/90 bg-white p-4 shadow-xs dark:border-white/10 dark:bg-[#181818]"
+      >
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-display text-base font-bold text-zinc-900 dark:text-white">
+            <Trophy className="h-4 w-4 text-amber-500" />
+            <span>Top tuần này</span>
+          </h2>
+          <Link
+            to="/ranking"
+            className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+          >
+            Xem BXH →
+          </Link>
+        </div>
+        <ol className="flex flex-col gap-2">
+          {items.map((story, idx) => (
+            <li key={story.id}>
+              <Link
+                to={`/stories/${story.slug}`}
+                className="group flex items-center gap-2.5 rounded-xl border border-transparent p-1.5 transition hover:border-emerald-500/40 hover:bg-zinc-50 dark:hover:bg-white/5"
+              >
+                <span
+                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md font-display text-xs font-extrabold ${
+                    RANK_BADGE_STYLES[idx] ?? RANK_BADGE_STYLES[4]
+                  }`}
+                >
+                  {idx + 1}
+                </span>
+                <div className="h-14 w-10 shrink-0 overflow-hidden rounded-md bg-zinc-200 dark:bg-zinc-800">
+                  {story.coverUrl ? (
+                    <img
+                      src={story.coverUrl}
+                      alt={story.title}
+                      width={40}
+                      height={56}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center text-zinc-400">
+                      <BookOpen className="h-3.5 w-3.5" />
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="line-clamp-2 text-xs leading-snug font-bold text-zinc-900 group-hover:text-emerald-600 dark:text-zinc-100 dark:group-hover:text-emerald-400">
+                    {story.title}
+                  </p>
+                  <p className="mt-0.5 flex items-center gap-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                    <Eye className="h-3 w-3 text-emerald-500" />
+                    <span>{formatViews(story.rankViews)}</span>
+                  </p>
+                </div>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+    );
   }
 
   return (
