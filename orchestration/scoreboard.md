@@ -29,3 +29,4 @@
 | T22 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Hero Billboard Fix: Thu gọn chiều cao và hiển thị rõ ảnh bìa truyện trên cả Mobile & Desktop, 44/44 tests pass |
 | T23 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Asura Scans Layout: 2 cột Main + Sticky Popular Sidebar, Latest Updates 2 chương mới, Editor's Pick & Quick Genres, 44/44 tests pass |
 | T24 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Asura Visual Upgrade: Obsidian-Violet surfaces (`#0F0E17`), Dual Emerald+Purple accents, Section Title Bars, Editor's Pick, 44/44 tests pass |
+| T25 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Đọc tiếp 2 truyện + tab Lịch sử đọc (`/library?tab=history`) + nút có khung kiểu Asura, 44/44 tests pass |

@@ -66,7 +66,7 @@ export default function HomePage() {
     });
   };
 
-  const continueReadingItems = history.filter((item) => item.story?.slug).slice(0, 6);
+  const continueReadingItems = history.filter((item) => item.story?.slug).slice(0, 2);
   const spotlightStory = featuredStories[0] ?? latestStories[0] ?? null;
   const editorPickStory = featuredStories[1] ?? featuredStories[0] ?? null;
 
@@ -210,9 +210,15 @@ export default function HomePage() {
                   <Clock className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
                   <span>Đọc tiếp</span>
                 </h2>
+                <Link
+                  to="/library?tab=history"
+                  className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-purple-500/60 hover:bg-purple-500/10 hover:text-purple-700 dark:border-purple-500/25 dark:bg-[#221F33] dark:text-zinc-200 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
+                >
+                  Xem tất cả →
+                </Link>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 {continueReadingItems.map((item) => (
                   <Link
                     key={item.storyId}
@@ -304,7 +310,7 @@ export default function HomePage() {
                     </h2>
                     <Link
                       to="/search?sort=views"
-                      className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-purple-500/60 hover:bg-purple-500/10 hover:text-purple-700 dark:border-purple-500/25 dark:bg-[#221F33] dark:text-zinc-200 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
                     >
                       Xem nhiều nhất →
                     </Link>
@@ -354,7 +360,7 @@ export default function HomePage() {
                   </h2>
                   <Link
                     to="/search?sort=latest"
-                    className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-purple-500/60 hover:bg-purple-500/10 hover:text-purple-700 dark:border-purple-500/25 dark:bg-[#221F33] dark:text-zinc-200 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
                   >
                     Xem tất cả →
                   </Link>

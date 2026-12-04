@@ -53,7 +53,7 @@ export default function TopRankingSection({ variant = 'row' }: TopRankingSection
           </h2>
           <Link
             to="/ranking"
-            className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-purple-500/60 hover:bg-purple-500/10 hover:text-purple-700 dark:border-purple-500/25 dark:bg-[#221F33] dark:text-zinc-200 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
           >
             Xem BXH →
           </Link>
@@ -115,7 +115,7 @@ export default function TopRankingSection({ variant = 'row' }: TopRankingSection
         </h2>
         <Link
           to="/ranking"
-          className="text-xs font-semibold text-emerald-600 hover:underline dark:text-emerald-400"
+          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-xs transition hover:border-purple-500/60 hover:bg-purple-500/10 hover:text-purple-700 dark:border-purple-500/25 dark:bg-[#221F33] dark:text-zinc-200 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
         >
           Xem bảng xếp hạng →
         </Link>
