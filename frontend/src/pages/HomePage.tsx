@@ -6,6 +6,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  Eye,
   Flame,
   Play,
   RefreshCw,
@@ -15,7 +16,7 @@ import {
 import PromoBannerSlot from '../components/PromoBannerSlot';
 import SpotlightCarousel from '../components/SpotlightCarousel';
 import TopRankingSection from '../components/TopRankingSection';
-import StoryCard from '../components/StoryCard';
+import StoryCard, { formatViews } from '../components/StoryCard';
 import { usePublicConfig } from '../hooks/usePublicConfig';
 import { useReadingHistory } from '../hooks/useReadingHistory';
 import { apiClient } from '../services/apiClient';
@@ -111,7 +112,7 @@ export default function HomePage() {
       <PromoBannerSlot banners={config.banners.homeTop} position="HOME_TOP" />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start">
-        <div className="min-w-0 space-y-8 lg:col-span-8 xl:col-span-9">
+        <div className="min-w-0 space-y-8 lg:col-span-8">
           {continueReadingItems.length > 0 && (
             <section aria-label="Đọc tiếp" className="space-y-3">
               <div className="flex items-center justify-between border-b border-slate-200/80 pb-2.5 dark:border-purple-500/20">
@@ -286,18 +287,18 @@ export default function HomePage() {
                       return (
                         <article
                           key={story.id}
-                          className="group flex gap-3 rounded-xl border border-slate-200/90 bg-white p-2.5 shadow-xs transition hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60"
+                          className="group flex gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs transition hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60"
                         >
                           <Link
                             to={`/stories/${story.slug}`}
-                            className="relative h-28 w-20 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800"
+                            className="relative h-32 w-24 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800"
                           >
                             {story.coverUrl ? (
                               <img
                                 src={story.coverUrl}
                                 alt={story.title}
-                                width={80}
-                                height={112}
+                                width={96}
+                                height={128}
                                 loading="lazy"
                                 className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                               />
@@ -309,7 +310,7 @@ export default function HomePage() {
                           </Link>
 
                           <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
-                            <div className="min-w-0">
+                            <div className="min-w-0 space-y-1">
                               <Link
                                 to={`/stories/${story.slug}`}
                                 className="line-clamp-2 font-display text-sm leading-snug font-bold text-zinc-900 transition group-hover:text-emerald-600 dark:text-zinc-100 dark:group-hover:text-emerald-400"
@@ -317,13 +318,29 @@ export default function HomePage() {
                                 {story.title}
                               </Link>
                               {story.genres.length > 0 && (
-                                <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
+                                <p className="line-clamp-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
                                   {story.genres
                                     .slice(0, 2)
                                     .map((g) => g.name)
                                     .join(' · ')}
                                 </p>
                               )}
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
+                                <span className="inline-flex items-center gap-1 tabular-nums">
+                                  <Eye className="h-3 w-3 text-emerald-500" />
+                                  <span>{formatViews(story.totalViews)}</span>
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span
+                                  className={
+                                    story.status === 'COMPLETED'
+                                      ? 'font-semibold text-emerald-600 dark:text-emerald-400'
+                                      : 'text-slate-600 dark:text-zinc-300'
+                                  }
+                                >
+                                  {story.status === 'COMPLETED' ? 'Hoàn thành' : 'Đang ra'}
+                                </span>
+                              </div>
                             </div>
 
                             <div className="flex flex-col gap-1.5">
@@ -359,7 +376,7 @@ export default function HomePage() {
           )}
         </div>
 
-        <aside className="space-y-6 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
+        <aside className="space-y-6 lg:sticky lg:top-20 lg:col-span-4">
           <TopRankingSection variant="sidebar" />
 
           {editorPickStory && (

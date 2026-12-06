@@ -4,9 +4,11 @@ import {
   ArrowRight,
   BookOpen,
   Flame,
+  Play,
   Sparkles,
 } from 'lucide-react';
 import type { StorySummaryDto } from '../types/api';
+import { formatViews } from './StoryCard';
 
 interface SpotlightCarouselProps {
   stories: StorySummaryDto[];
@@ -27,6 +29,7 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
 
   const count = items.length;
   const safeIndex = count > 0 ? activeIndex % count : 0;
+  const activeStory = items[safeIndex];
 
   useEffect(() => {
     if (count <= 1 || isHovered || isDragging) return;
@@ -245,15 +248,94 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
           </Link>
         </div>
 
-        <div
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerUp={handlePointerUp}
-          onPointerCancel={handlePointerCancel}
-          onPointerLeave={handlePointerLeave}
-          onClickCapture={handleTrackClickCapture}
-          className="relative flex h-64 w-full touch-pan-y select-none items-center justify-center overflow-hidden py-1 cursor-grab active:cursor-grabbing sm:h-84 sm:py-2"
-        >
+        <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
+          {activeStory && (
+            <div className="hidden pr-4 lg:col-span-6 lg:flex lg:flex-col lg:items-start lg:gap-4">
+              <h2 className="line-clamp-2 font-display text-2xl leading-tight font-extrabold text-white xl:text-3xl">
+                {activeStory.title}
+              </h2>
+
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-medium text-zinc-200 xl:text-sm">
+                {(activeStory.ratingCount ?? 0) > 0 && (
+                  <>
+                    <span className="inline-flex items-center gap-1 font-bold tabular-nums text-amber-300">
+                      <span>★</span>
+                      <span>{Number(activeStory.ratingAvg ?? 0).toFixed(1)}</span>
+                    </span>
+                    <span aria-hidden="true" className="text-white/40">
+                      ·
+                    </span>
+                  </>
+                )}
+                <span className="tabular-nums">
+                  {formatViews(activeStory.totalViews)} lượt xem
+                </span>
+                {activeStory.latestChapters[0] && (
+                  <>
+                    <span aria-hidden="true" className="text-white/40">
+                      ·
+                    </span>
+                    <span className="tabular-nums">
+                      Chương {activeStory.latestChapters[0].chapterNumber} mới nhất
+                    </span>
+                  </>
+                )}
+                {activeStory.author && (
+                  <>
+                    <span aria-hidden="true" className="text-white/40">
+                      ·
+                    </span>
+                    <span className="truncate">{activeStory.author}</span>
+                  </>
+                )}
+              </div>
+
+              {activeStory.genres.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {activeStory.genres.slice(0, 3).map((genre) => (
+                    <Link
+                      key={genre.id}
+                      to={`/search?genre=${genre.slug}`}
+                      className="rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-zinc-100 backdrop-blur-sm transition hover:border-emerald-400/60 hover:bg-emerald-500/20"
+                    >
+                      {genre.name}
+                    </Link>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex flex-wrap items-center gap-3 pt-1">
+                <Link
+                  to={
+                    activeStory.latestChapters[0]
+                      ? `/stories/${activeStory.slug}/chapters/${activeStory.latestChapters[0].chapterNumber}`
+                      : `/stories/${activeStory.slug}`
+                  }
+                  className="inline-flex items-center gap-2 rounded-full bg-emerald-500 px-6 py-2.5 text-sm font-bold text-zinc-950 shadow-[0_8px_24px_-4px_rgba(16,185,129,0.45)] transition hover:bg-emerald-400"
+                >
+                  <Play className="h-4 w-4 fill-current" />
+                  <span>Đọc ngay</span>
+                </Link>
+                <Link
+                  to={`/stories/${activeStory.slug}`}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition hover:border-white/40 hover:bg-white/20"
+                >
+                  <span>Chi tiết truyện</span>
+                </Link>
+              </div>
+            </div>
+          )}
+
+          <div className="lg:col-span-6">
+            <div
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerCancel}
+              onPointerLeave={handlePointerLeave}
+              onClickCapture={handleTrackClickCapture}
+              className="relative flex h-64 w-full touch-pan-y select-none items-center justify-center overflow-hidden py-1 cursor-grab active:cursor-grabbing sm:h-84 sm:py-2"
+            >
           {items.map((story, idx) => {
             let diff = idx - safeIndex;
             if (count > 2) {
@@ -413,6 +495,8 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
             })}
           </div>
         )}
+          </div>
+        </div>
       </div>
     </section>
   );

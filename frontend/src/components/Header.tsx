@@ -44,7 +44,7 @@ export default function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md dark:border-purple-500/20 dark:bg-[#0F0E17]/90">
       <div className="h-[3px] w-full bg-gradient-to-r from-emerald-500 via-teal-400 to-purple-600" />
-      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-8 lg:px-12">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-4 py-3 sm:px-8 md:gap-4 lg:gap-6 lg:px-12">
         <Link
           to="/"
           className="group flex shrink-0 items-center gap-2.5 text-lg font-extrabold tracking-tight text-zinc-950 dark:text-white"
@@ -64,7 +64,7 @@ export default function Header() {
           <Link to="/ranking" className="rounded-full px-3 py-1.5 text-sm font-semibold text-zinc-700 transition hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">Xếp hạng</Link>
         </nav>
 
-        <form onSubmit={handleSearch} className="hidden max-w-md flex-1 md:flex">
+        <form onSubmit={handleSearch} className="hidden max-w-lg flex-1 md:flex">
           <div className="relative w-full">
             <input
               type="search"

@@ -35,3 +35,4 @@
 | T28 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Spotlight Interactive Swipe: Bỏ 2 nút mũi tên, kéo/vuốt mượt theo ngón tay bằng Pointer Events, 44/44 tests pass |
 | T29 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Spotlight Unified Transition: Stable `key={story.id}` Coverflow slide+scale + crossfade backdrop, 44/44 tests pass |
 | T30 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | UI/UX Pro Max Polish: Skip-link, reduced-motion, focus-visible, contrast >=4.5:1, tabular-nums, keyboard carousel, 44/44 tests pass |
+| T31 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Laptop/Desktop Redesign: Spotlight 2-column (info + Coverflow), Latest Updates `h-32 w-24`, Sidebar Popular tabs & limit 8, 44/44 tests pass |
