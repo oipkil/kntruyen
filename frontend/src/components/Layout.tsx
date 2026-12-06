@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BookMarked, Home, Search, Trophy } from 'lucide-react';
 import Header from './Header';
 
@@ -10,6 +10,8 @@ const MOBILE_NAV_ITEMS = [
 ] as const;
 
 export default function Layout() {
+  const location = useLocation();
+
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-zinc-900 transition-colors dark:bg-[#0F0E17] dark:text-zinc-100">
       <a
@@ -23,7 +25,9 @@ export default function Layout() {
         id="main-content"
         className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-12"
       >
-        <Outlet />
+        <div key={location.pathname} className="animate-page-enter">
+          <Outlet />
+        </div>
       </main>
       <footer className="border-t border-slate-200/80 bg-white/70 pt-6 pb-20 text-center text-xs text-slate-600 md:pb-5 dark:border-purple-500/15 dark:bg-[#0F0E17] dark:text-zinc-300">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-8 lg:px-12">

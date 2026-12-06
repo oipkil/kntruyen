@@ -134,7 +134,7 @@ export default function HomePage() {
                   <Link
                     key={item.storyId}
                     to={`/stories/${item.story?.slug}/chapters/${item.lastChapterNumber}`}
-                    className="group flex items-center gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs transition hover:-translate-y-0.5 hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60"
+                    className="group flex items-center gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs transform-gpu transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60"
                   >
                     <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
                       {item.story?.coverUrl ? (
@@ -144,7 +144,7 @@ export default function HomePage() {
                           width={48}
                           height={64}
                           loading="lazy"
-                          className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+                          className="h-full w-full object-cover transform-gpu transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-zinc-400">
@@ -287,7 +287,7 @@ export default function HomePage() {
                       return (
                         <article
                           key={story.id}
-                          className="group flex gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs transition hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60"
+                          className="group flex gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-xs transform-gpu transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60"
                         >
                           <Link
                             to={`/stories/${story.slug}`}
@@ -300,7 +300,7 @@ export default function HomePage() {
                                 width={96}
                                 height={128}
                                 loading="lazy"
-                                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                                className="h-full w-full object-cover transform-gpu transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                               />
                             ) : (
                               <div className="flex h-full w-full items-center justify-center text-zinc-400">

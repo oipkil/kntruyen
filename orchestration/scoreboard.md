@@ -44,3 +44,4 @@
 | T37 | Gemini 4 Hydrogen | 1 | 99/100 | Đạt | Subpages Dark Sync + Admin `React.lazy` Code-Splitting (`529 kB -> 445.6 kB`) + Smooth Tab Fade, 44/44 tests pass |
 | T38 | Gemini 4 Neon | 1 | 98/100 | Đạt | Multi-Genre Backend: AND filter (`where.AND`) cho `GET /api/stories?genre=a,b`, 70/70 backend tests pass |
 | T39 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Multi-Genre Frontend: Chips toggle chọn nhiều thể loại trên `SearchPage.tsx`, 45/45 frontend tests pass |
+| T40 | Gemini 4 Hydrogen | 1 | 99/100 | Đạt | GPU Motion Polish: `translate3d`, page transitions, Spotlight blur optimization, unified `cubic-bezier` easing, 45/45 tests pass |

@@ -14,6 +14,15 @@ interface SpotlightCarouselProps {
   stories: StorySummaryDto[];
 }
 
+function getCircularDiff(index: number, activeIndex: number, count: number): number {
+  let diff = index - activeIndex;
+  if (count > 2) {
+    if (diff > count / 2) diff -= count;
+    if (diff < -count / 2) diff += count;
+  }
+  return diff;
+}
+
 export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
   const items = stories.slice(0, 8);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -211,20 +220,24 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
       onMouseLeave={() => setIsHovered(false)}
       className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-[#0F0E17] px-3 py-4 text-white shadow-xl sm:px-6 sm:py-6 dark:border-purple-500/20"
     >
-      {items.map((story, idx) =>
-        story.coverUrl && !failedImages[story.id] ? (
+      {items.map((story, idx) => {
+        const diff = getCircularDiff(idx, safeIndex, count);
+        if (Math.abs(diff) > 1 || !story.coverUrl || failedImages[story.id]) {
+          return null;
+        }
+        return (
           <img
             key={`bg-${story.id}`}
             src={story.coverUrl}
             alt=""
             aria-hidden="true"
             draggable={false}
-            className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-[6px] transition-opacity duration-500 ease-out ${
+            className={`pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-[6px] will-change-[opacity] transform-gpu transition-opacity duration-500 ease-out ${
               idx === safeIndex ? 'opacity-65' : 'opacity-0'
             }`}
           />
-        ) : null
-      )}
+        );
+      })}
       <div className="pointer-events-none absolute inset-0 bg-[#0F0E17]/25" />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0F0E17]/85 via-transparent to-[#0F0E17]/35" />
 
@@ -250,7 +263,10 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
 
         <div className="lg:grid lg:grid-cols-12 lg:items-center lg:gap-8">
           {activeStory && (
-            <div className="hidden pr-4 lg:col-span-6 lg:flex lg:flex-col lg:items-start lg:gap-4">
+            <div
+              key={activeStory.id}
+              className="animate-fade-up hidden pr-4 lg:col-span-6 lg:flex lg:flex-col lg:items-start lg:gap-4"
+            >
               <h2 className="line-clamp-2 font-display text-2xl leading-tight font-extrabold text-white xl:text-3xl">
                 {activeStory.title}
               </h2>
@@ -337,11 +353,7 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
               className="relative flex h-64 w-full touch-pan-y select-none items-center justify-center overflow-hidden py-1 cursor-grab active:cursor-grabbing sm:h-84 sm:py-2"
             >
           {items.map((story, idx) => {
-            let diff = idx - safeIndex;
-            if (count > 2) {
-              if (diff > count / 2) diff -= count;
-              if (diff < -count / 2) diff += count;
-            }
+            const diff = getCircularDiff(idx, safeIndex, count);
 
             const isCenter = diff === 0;
             const isSide = Math.abs(diff) === 1;
@@ -352,19 +364,19 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
             let zIndex: number;
 
             if (isCenter) {
-              transform = `translateX(${dragOffset}px) scale(1)`;
+              transform = `translate3d(${dragOffset}px, 0, 0) scale(1)`;
               opacity = 1;
               zIndex = 20;
             } else if (diff === -1) {
-              transform = `translateX(calc(-105% + ${dragOffset}px)) scale(0.82)`;
+              transform = `translate3d(calc(-105% + ${dragOffset}px), 0, 0) scale(0.82)`;
               opacity = 0.6;
               zIndex = 10;
             } else if (diff === 1) {
-              transform = `translateX(calc(105% + ${dragOffset}px)) scale(0.82)`;
+              transform = `translate3d(calc(105% + ${dragOffset}px), 0, 0) scale(0.82)`;
               opacity = 0.6;
               zIndex = 10;
             } else {
-              transform = `translateX(${diff > 0 ? '185%' : '-185%'}) scale(0.68)`;
+              transform = `translate3d(${diff > 0 ? '185%' : '-185%'}, 0, 0) scale(0.68)`;
               opacity = 0;
               zIndex = 0;
             }
@@ -398,11 +410,12 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
                   opacity,
                   zIndex,
                   pointerEvents: isOffstage ? 'none' : 'auto',
+                  willChange: 'transform, opacity',
                   transition: isDragging
                     ? 'none'
-                    : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms ease',
+                    : 'transform 420ms cubic-bezier(0.22, 1, 0.36, 1), opacity 420ms cubic-bezier(0.22, 1, 0.36, 1)',
                 }}
-                className={`group h-60 w-44 shrink-0 overflow-hidden rounded-xl bg-zinc-900 sm:h-80 sm:w-56 ${
+                className={`group h-60 w-44 shrink-0 overflow-hidden rounded-xl bg-zinc-900 transform-gpu sm:h-80 sm:w-56 ${
                   isCenter
                     ? 'shadow-2xl ring-2 ring-emerald-500/50 hover:ring-emerald-400'
                     : 'cursor-pointer border border-white/15 shadow-lg hover:opacity-85'

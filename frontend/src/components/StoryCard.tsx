@@ -22,7 +22,7 @@ export default function StoryCard({ story }: StoryCardProps) {
   const latestChapter = story.latestChapters[0];
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-xs transition duration-200 hover:-translate-y-1 hover:scale-[1.02] hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60">
+    <article className="group flex flex-col overflow-hidden rounded-lg border border-slate-200/90 bg-white shadow-xs transform-gpu transition-[transform,border-color,box-shadow] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 hover:border-purple-500/50 hover:shadow-[0_10px_28px_-8px_rgba(145,63,226,0.3)] dark:border-purple-500/15 dark:bg-[#181624] dark:hover:border-purple-400/60">
       <Link
         to={`/stories/${story.slug}`}
         className="relative block aspect-[3/4] w-full overflow-hidden bg-zinc-200 dark:bg-zinc-800"
@@ -34,7 +34,7 @@ export default function StoryCard({ story }: StoryCardProps) {
             loading="lazy"
             decoding="async"
             onError={() => setImgError(true)}
-            className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transform-gpu transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-600 dark:text-zinc-300">
