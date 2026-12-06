@@ -40,3 +40,4 @@
 | T33 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | StoryCard Clean Stats: Bỏ khung đen thô, đặt lượt xem/rating gọn trên gradient đáy ảnh, 44/44 tests pass |
 | T34 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Overscroll Fix: `overscroll-behavior-y: none` & matched `html/body` background, 44/44 tests pass |
 | T35 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Scrollbar Polish: Thanh cuộn 8px mảnh, bo tròn, đồng bộ Light/Dark Obsidian-Violet, 44/44 tests pass |
+| T36 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Scroll Jitter Fix: Bỏ `sticky` trên `<aside>` cột phải `HomePage.tsx`, 44/44 tests pass |

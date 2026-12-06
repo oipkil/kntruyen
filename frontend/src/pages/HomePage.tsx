@@ -378,7 +378,7 @@ export default function HomePage() {
           )}
         </div>
 
-        <aside className="space-y-6 lg:sticky lg:top-20 lg:col-span-4">
+        <aside className="space-y-6 lg:col-span-4">
           <TopRankingSection variant="sidebar" />
 
           {editorPickStory && (
