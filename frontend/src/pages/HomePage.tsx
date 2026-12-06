@@ -325,17 +325,19 @@ export default function HomePage() {
                                     .join(' · ')}
                                 </p>
                               )}
-                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-medium text-slate-500 dark:text-zinc-400">
-                                <span className="inline-flex items-center gap-1 tabular-nums">
-                                  <Eye className="h-3 w-3 text-emerald-500" />
+                              <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] leading-4 font-medium text-slate-500 dark:text-zinc-400">
+                                <span className="inline-flex items-center gap-1 leading-4 tabular-nums">
+                                  <Eye className="h-3 w-3 shrink-0 text-emerald-500" />
                                   <span>{formatViews(story.totalViews)}</span>
                                 </span>
-                                <span aria-hidden="true">·</span>
+                                <span aria-hidden="true" className="inline-flex items-center leading-4">
+                                  ·
+                                </span>
                                 <span
                                   className={
                                     story.status === 'COMPLETED'
-                                      ? 'font-semibold text-emerald-600 dark:text-emerald-400'
-                                      : 'text-slate-600 dark:text-zinc-300'
+                                      ? 'inline-flex items-center leading-4 font-semibold text-emerald-600 dark:text-emerald-400'
+                                      : 'inline-flex items-center leading-4 text-slate-600 dark:text-zinc-300'
                                   }
                                 >
                                   {story.status === 'COMPLETED' ? 'Hoàn thành' : 'Đang ra'}

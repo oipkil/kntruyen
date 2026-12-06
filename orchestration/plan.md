@@ -41,3 +41,4 @@
 | T29 | Frontend Spotlight Transition: Chuyển cảnh Coverflow đồng nhất (giữ stable `key={story.id}` để slide + scale + crossfade mượt mà) | `gemini-4-hydrogen-medium` | Wave 20 | `DONE` |
 | T30 | UI/UX Pro Max Polish: Áp dụng checklist của `ui-ux-pro-max-skill` (Skip-link, `prefers-reduced-motion`, `focus-visible` ring, contrast >= 4.5:1, `tabular-nums`, keyboard arrows cho Spotlight) | `gemini-4-hydrogen-medium` | Wave 21 | `DONE` |
 | T31 | Laptop/Desktop UI/UX Redesign: Cân đối Spotlight 2 cột trên Laptop, chỉnh tỷ lệ Card Mới cập nhật (`h-32 w-24`) & bổ sung tab Ngày/Tuần/Tháng cho Popular Sidebar | `gemini-4-hydrogen-medium` | Wave 22 | `DONE` |
+| T32 | Frontend Fix: Căn thẳng hàng tuyệt đối icon/số lượt xem và chữ `Đang ra` / `Hoàn thành` trong card Mới cập nhật | `gemini-4-hydrogen-medium` | Wave 23 | `DONE` |

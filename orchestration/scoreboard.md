@@ -36,3 +36,4 @@
 | T29 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Spotlight Unified Transition: Stable `key={story.id}` Coverflow slide+scale + crossfade backdrop, 44/44 tests pass |
 | T30 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | UI/UX Pro Max Polish: Skip-link, reduced-motion, focus-visible, contrast >=4.5:1, tabular-nums, keyboard carousel, 44/44 tests pass |
 | T31 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Laptop/Desktop Redesign: Spotlight 2-column (info + Coverflow), Latest Updates `h-32 w-24`, Sidebar Popular tabs & limit 8, 44/44 tests pass |
+| T32 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Alignment Fix: Căn thẳng hàng lượt xem & trạng thái `Đang ra` trong card Mới cập nhật, 44/44 tests pass |
