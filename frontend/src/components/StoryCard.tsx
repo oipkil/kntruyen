@@ -60,23 +60,18 @@ export default function StoryCard({ story }: StoryCardProps) {
           </div>
         )}
 
-        <div className="absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-medium tabular-nums text-zinc-100 backdrop-blur-sm">
-          <span className="inline-flex items-center gap-1">
-            <Eye className="h-3 w-3 text-emerald-400" />
+        <div className="absolute inset-x-2.5 bottom-2 flex items-center justify-between gap-2 text-[11px] leading-4 font-semibold tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.95)]">
+          <span className="inline-flex items-center gap-1 leading-4 text-white">
+            <Eye className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
             <span>{formatViews(story.totalViews)}</span>
           </span>
           {(story.ratingCount ?? 0) > 0 && (
-            <>
-              <span aria-hidden="true" className="text-zinc-400">
-                ·
+            <span className="inline-flex items-center gap-1 leading-4 text-amber-300">
+              <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-400" />
+              <span>
+                {Number(story.ratingAvg ?? 0).toFixed(1)} ({story.ratingCount})
               </span>
-              <span className="inline-flex items-center gap-1 text-amber-300">
-                <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-                <span>
-                  {Number(story.ratingAvg ?? 0).toFixed(1)} ({story.ratingCount})
-                </span>
-              </span>
-            </>
+            </span>
           )}
         </div>
       </Link>
