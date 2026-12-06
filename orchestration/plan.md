@@ -47,3 +47,5 @@
 | T35 | Frontend UI: Thiết kế thanh cuộn (scrollbar) mảnh, bo tròn và đồng bộ màu Light/Dark Obsidian-Violet | `gemini-4-hydrogen-medium` | Wave 26 | `DONE` |
 | T36 | Frontend Fix: Bỏ `lg:sticky lg:top-20` trên `<aside>` cột phải `HomePage.tsx` để hết lỗi giật khi cuộn lên xuống | `gemini-4-hydrogen-medium` | Wave 27 | `DONE` |
 | T37 | Frontend Polish: Đồng bộ nền Obsidian-Violet (`#181624`) cho toàn bộ trang phụ, `React.lazy` code-splitting cho `/admin/*`, và hiệu ứng chuyển tab mượt cho Popular Sidebar | `gemini-4-hydrogen-medium` | Wave 28 | `DONE` |
+| T38 | Backend Multi-Genre Filter: Hỗ trợ lọc đa thể loại (AND logic `genre=slug1,slug2`) trong `GET /api/stories` | `gemini-4-neon-medium` | Wave 29 | `DONE` |
+| T39 | Frontend Multi-Genre Filter: Cho phép chọn nhiều thể loại cùng lúc (chips toggle + đếm số lượng) trên `SearchPage.tsx` | `gemini-4-hydrogen-medium` | Wave 29 | `DONE` |

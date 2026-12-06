@@ -132,56 +132,69 @@ interface MockStore {
 }
 
 function createInMemoryPrisma(store: MockStore): PrismaClient {
+  function matchesStoryWhere(story: StoryRecord, where: Record<string, unknown>): boolean {
+    if (where.id && typeof where.id === 'object' && 'in' in where.id) {
+      const ids = (where.id as { in: string[] }).in;
+      if (!ids.includes(story.id)) return false;
+    } else if (typeof where.id === 'string' && story.id !== where.id) {
+      return false;
+    }
+
+    if (typeof where.slug === 'string' && story.slug !== where.slug) {
+      return false;
+    }
+
+    if (typeof where.status === 'string' && story.status !== where.status) {
+      return false;
+    } else if (where.status && typeof where.status === 'object' && 'in' in where.status) {
+      const statuses = (where.status as { in: StoryStatus[] }).in;
+      if (!statuses.includes(story.status)) return false;
+    }
+
+    if (typeof where.isFeatured === 'boolean' && story.isFeatured !== where.isFeatured) {
+      return false;
+    }
+
+    if (
+      where.searchText &&
+      typeof where.searchText === 'object' &&
+      'contains' in where.searchText
+    ) {
+      const needle = (where.searchText as { contains: string }).contains;
+      if (!story.searchText.includes(needle)) return false;
+    }
+
+    if (
+      where.storyGenres &&
+      typeof where.storyGenres === 'object' &&
+      'some' in where.storyGenres
+    ) {
+      const some = (where.storyGenres as { some: { genre?: { slug?: string } } }).some;
+      const targetSlug = some.genre?.slug;
+      if (targetSlug) {
+        const matchingGenreIds = store.genres
+          .filter((g) => g.slug === targetSlug)
+          .map((g) => g.id);
+        const hasMatch = store.storyGenres.some(
+          (sg) => sg.storyId === story.id && matchingGenreIds.includes(sg.genreId),
+        );
+        if (!hasMatch) return false;
+      }
+    }
+
+    if (Array.isArray(where.AND)) {
+      const subClauses = where.AND as Array<Record<string, unknown>>;
+      if (!subClauses.every((sub) => matchesStoryWhere(story, sub))) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
   function filterStories(where?: Record<string, unknown>): StoryRecord[] {
     if (!where) return [...store.stories];
-    return store.stories.filter((story) => {
-      if (where.id && typeof where.id === 'object' && 'in' in where.id) {
-        const ids = (where.id as { in: string[] }).in;
-        if (!ids.includes(story.id)) return false;
-      } else if (typeof where.id === 'string' && story.id !== where.id) {
-        return false;
-      }
-
-      if (typeof where.slug === 'string' && story.slug !== where.slug) {
-        return false;
-      }
-
-      if (typeof where.status === 'string' && story.status !== where.status) {
-        return false;
-      } else if (where.status && typeof where.status === 'object' && 'in' in where.status) {
-        const statuses = (where.status as { in: StoryStatus[] }).in;
-        if (!statuses.includes(story.status)) return false;
-      }
-
-      if (typeof where.isFeatured === 'boolean' && story.isFeatured !== where.isFeatured) {
-        return false;
-      }
-
-      if (
-        where.searchText &&
-        typeof where.searchText === 'object' &&
-        'contains' in where.searchText
-      ) {
-        const needle = (where.searchText as { contains: string }).contains;
-        if (!story.searchText.includes(needle)) return false;
-      }
-
-      if (where.storyGenres && typeof where.storyGenres === 'object' && 'some' in where.storyGenres) {
-        const some = (where.storyGenres as { some: { genre?: { slug?: string } } }).some;
-        const targetSlug = some.genre?.slug;
-        if (targetSlug) {
-          const matchingGenreIds = store.genres
-            .filter((g) => g.slug === targetSlug)
-            .map((g) => g.id);
-          const hasMatch = store.storyGenres.some(
-            (sg) => sg.storyId === story.id && matchingGenreIds.includes(sg.genreId),
-          );
-          if (!hasMatch) return false;
-        }
-      }
-
-      return true;
-    });
+    return store.stories.filter((story) => matchesStoryWhere(story, where));
   }
 
   function hydrateStory(story: StoryRecord, include?: Record<string, unknown>) {
@@ -1026,6 +1039,100 @@ describe('Reader & Engagement APIs (T03)', () => {
       expect(byViews.body.data.map((s: { slug: string }) => s.slug)).toEqual([
         'dau-pha-thuong-khung',
         'doc-bo-tieu-dao',
+      ]);
+    });
+
+    it('T38: filters by multiple genres using AND logic (genre=action,romance)', async () => {
+      const nowDate = new Date('2026-02-15T00:00:00.000Z');
+      const genreActionId = '44444444-4444-4444-8444-444444444451';
+      const genreRomanceId = '44444444-4444-4444-8444-444444444452';
+      const storyActionOnlyId = '55555555-5555-4555-8555-555555555561';
+      const storyRomanceOnlyId = '55555555-5555-4555-8555-555555555562';
+      const storyBothId = '55555555-5555-4555-8555-555555555563';
+
+      store.genres.push(
+        { id: genreActionId, name: 'Action', slug: 'action', createdAt: nowDate },
+        { id: genreRomanceId, name: 'Romance', slug: 'romance', createdAt: nowDate },
+      );
+      store.stories.push(
+        {
+          id: storyActionOnlyId,
+          title: 'Action Only',
+          slug: 'action-only',
+          altTitle: null,
+          author: 'Author A',
+          description: null,
+          coverUrl: null,
+          searchText: buildSearchText('Action Only', null, 'Author A'),
+          status: 'ONGOING',
+          isFeatured: false,
+          totalViews: 10,
+          lastChapterAt: nowDate,
+          createdAt: nowDate,
+          updatedAt: nowDate,
+        },
+        {
+          id: storyRomanceOnlyId,
+          title: 'Romance Only',
+          slug: 'romance-only',
+          altTitle: null,
+          author: 'Author B',
+          description: null,
+          coverUrl: null,
+          searchText: buildSearchText('Romance Only', null, 'Author B'),
+          status: 'ONGOING',
+          isFeatured: false,
+          totalViews: 20,
+          lastChapterAt: nowDate,
+          createdAt: nowDate,
+          updatedAt: nowDate,
+        },
+        {
+          id: storyBothId,
+          title: 'Action Romance Both',
+          slug: 'action-romance-both',
+          altTitle: null,
+          author: 'Author C',
+          description: null,
+          coverUrl: null,
+          searchText: buildSearchText('Action Romance Both', null, 'Author C'),
+          status: 'ONGOING',
+          isFeatured: false,
+          totalViews: 30,
+          lastChapterAt: nowDate,
+          createdAt: nowDate,
+          updatedAt: nowDate,
+        },
+      );
+      store.storyGenres.push(
+        { storyId: storyActionOnlyId, genreId: genreActionId },
+        { storyId: storyRomanceOnlyId, genreId: genreRomanceId },
+        { storyId: storyBothId, genreId: genreActionId },
+        { storyId: storyBothId, genreId: genreRomanceId },
+      );
+
+      const andRes = await request(app).get('/api/stories').query({ genre: 'action,romance' });
+      expect(andRes.status).toBe(200);
+      expect(andRes.body.data.map((s: { slug: string }) => s.slug)).toEqual([
+        'action-romance-both',
+      ]);
+      expect(andRes.body.meta.total).toBe(1);
+
+      // Handles whitespace, case normalization, empty items, duplicates, and `genres` alias
+      const normalizedRes = await request(app)
+        .get('/api/stories')
+        .query({ genres: ' Action , , ROMANCE , action ' });
+      expect(normalizedRes.status).toBe(200);
+      expect(normalizedRes.body.data.map((s: { slug: string }) => s.slug)).toEqual([
+        'action-romance-both',
+      ]);
+
+      // Single genre remains backward compatible
+      const singleRes = await request(app).get('/api/stories').query({ genre: 'action' });
+      expect(singleRes.status).toBe(200);
+      expect(singleRes.body.data.map((s: { slug: string }) => s.slug).sort()).toEqual([
+        'action-only',
+        'action-romance-both',
       ]);
     });
 

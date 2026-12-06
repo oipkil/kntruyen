@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Filter, RotateCcw, Search } from 'lucide-react';
+import { Check, Filter, RotateCcw, Search } from 'lucide-react';
 import StoryCard from '../components/StoryCard';
 import { apiClient } from '../services/apiClient';
 import type {
@@ -17,10 +17,25 @@ export default function SearchPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlQuery = searchParams.get('q') ?? '';
-  const genre = searchParams.get('genre') ?? '';
+  const genreParam = searchParams.get('genre') ?? '';
   const status = searchParams.get('status') ?? '';
   const sort = searchParams.get('sort') ?? 'latest';
   const page = Math.max(1, Number.parseInt(searchParams.get('page') ?? '1', 10) || 1);
+
+  const selectedGenres = useMemo(() => {
+    const seen = new Set<string>();
+    const result: string[] = [];
+    for (const part of genreParam.split(',')) {
+      const trimmed = part.trim();
+      if (trimmed && !seen.has(trimmed)) {
+        seen.add(trimmed);
+        result.push(trimmed);
+      }
+    }
+    return result;
+  }, [genreParam]);
+
+  const genreQuery = selectedGenres.join(',');
 
   const [keywordInput, setKeywordInput] = useState<string>(urlQuery);
   const [genres, setGenres] = useState<GenreDto[]>([]);
@@ -87,7 +102,7 @@ export default function SearchPage() {
     try {
       const qs = new URLSearchParams();
       if (urlQuery) qs.set('q', urlQuery);
-      if (genre) qs.set('genre', genre);
+      if (genreQuery) qs.set('genre', genreQuery);
       if (status) qs.set('status', status);
       if (sort) qs.set('sort', sort);
       qs.set('page', String(page));
@@ -104,11 +119,21 @@ export default function SearchPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [urlQuery, genre, status, sort, page]);
+  }, [urlQuery, genreQuery, status, sort, page]);
 
   useEffect(() => {
     void fetchStories();
   }, [fetchStories]);
+
+  const toggleGenre = useCallback(
+    (slug: string) => {
+      const nextGenres = selectedGenres.includes(slug)
+        ? selectedGenres.filter((item) => item !== slug)
+        : [...selectedGenres, slug];
+      updateParams({ genre: nextGenres.join(','), page: '1' });
+    },
+    [selectedGenres, updateParams],
+  );
 
   const handleResetFilters = () => {
     setKeywordInput('');
@@ -125,8 +150,8 @@ export default function SearchPage() {
           </h1>
         </div>
 
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
-          <div className="relative md:col-span-2">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <div className="relative col-span-2">
             <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-400" />
             <input
               type="search"
@@ -139,43 +164,78 @@ export default function SearchPage() {
           </div>
 
           <select
-            value={genre}
-            onChange={(e) => updateParams({ genre: e.target.value, page: '1' })}
-            aria-label="Lọc theo thể loại"
-            className="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100"
+            value={status}
+            onChange={(e) => updateParams({ status: e.target.value, page: '1' })}
+            aria-label="Lọc theo trạng thái"
+            className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100"
           >
-            <option value="">Tất cả thể loại</option>
-            {genres.map((item) => (
-              <option key={item.id} value={item.slug}>
-                {item.name}
-              </option>
-            ))}
+            <option value="">Mọi trạng thái</option>
+            <option value="ONGOING">Đang ra</option>
+            <option value="COMPLETED">Hoàn thành</option>
           </select>
 
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              value={status}
-              onChange={(e) => updateParams({ status: e.target.value, page: '1' })}
-              aria-label="Lọc theo trạng thái"
-              className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100"
-            >
-              <option value="">Mọi trạng thái</option>
-              <option value="ONGOING">Đang ra</option>
-              <option value="COMPLETED">Hoàn thành</option>
-            </select>
-
-            <select
-              value={sort}
-              onChange={(e) => updateParams({ sort: e.target.value, page: '1' })}
-              aria-label="Sắp xếp"
-              className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100"
-            >
-              <option value="latest">Mới cập nhật</option>
-              <option value="views">Xem nhiều</option>
-              <option value="newest">Truyện mới</option>
-            </select>
-          </div>
+          <select
+            value={sort}
+            onChange={(e) => updateParams({ sort: e.target.value, page: '1' })}
+            aria-label="Sắp xếp"
+            className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100"
+          >
+            <option value="latest">Mới cập nhật</option>
+            <option value="views">Xem nhiều</option>
+            <option value="newest">Truyện mới</option>
+          </select>
         </div>
+
+        {genres.length > 0 && (
+          <div className="space-y-2 border-t border-zinc-100 pt-3 dark:border-purple-500/15">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-zinc-700 dark:text-zinc-200">Thể loại</span>
+                {selectedGenres.length > 0 ? (
+                  <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 font-medium text-emerald-700 dark:text-emerald-300">
+                    Đã chọn {selectedGenres.length} — khớp tất cả
+                  </span>
+                ) : (
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    (chọn nhiều để lọc đồng thời)
+                  </span>
+                )}
+              </div>
+
+              {selectedGenres.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => updateParams({ genre: '', page: '1' })}
+                  className="text-xs font-medium text-zinc-500 underline-offset-2 hover:text-zinc-900 hover:underline dark:text-zinc-400 dark:hover:text-white"
+                >
+                  Bỏ chọn
+                </button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo thể loại">
+              {genres.map((item) => {
+                const isSelected = selectedGenres.includes(item.slug);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => toggleGenre(item.slug)}
+                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs transition-colors ${
+                      isSelected
+                        ? 'border-emerald-500 bg-emerald-500 font-bold text-zinc-950 shadow-xs'
+                        : 'border-slate-200 bg-slate-50 font-medium text-slate-700 hover:border-purple-500/50 dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-200'
+                    }`}
+                  >
+                    {isSelected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                    <span>{item.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
       </div>
 
       {error ? (

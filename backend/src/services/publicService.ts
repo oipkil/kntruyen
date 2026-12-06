@@ -22,6 +22,7 @@ const PUBLIC_STORY_STATUSES: StoryStatus[] = ['ONGOING', 'COMPLETED'];
 export interface PublicStoriesQuery {
   q?: string;
   genre?: string;
+  genres?: string;
   status?: 'ONGOING' | 'COMPLETED';
   featured?: boolean;
   sort: 'latest' | 'views' | 'newest';
@@ -247,14 +248,36 @@ export function createPublicService(deps?: PublicServiceDeps) {
         }
       }
 
-      if (query.genre && query.genre.trim().length > 0) {
+      const rawGenreInputs = [query.genre, query.genres].filter(
+        (value): value is string => typeof value === 'string' && value.trim().length > 0,
+      );
+      const genreSlugs = Array.from(
+        new Set(
+          rawGenreInputs
+            .flatMap((value) => value.split(','))
+            .map((slug) => slug.trim().toLowerCase())
+            .filter((slug) => slug.length > 0),
+        ),
+      );
+
+      if (genreSlugs.length === 1) {
         where.storyGenres = {
           some: {
             genre: {
-              slug: query.genre.trim().toLowerCase(),
+              slug: genreSlugs[0],
             },
           },
         };
+      } else if (genreSlugs.length > 1) {
+        where.AND = genreSlugs.map((slug) => ({
+          storyGenres: {
+            some: {
+              genre: {
+                slug,
+              },
+            },
+          },
+        }));
       }
 
       if (query.featured !== undefined) {

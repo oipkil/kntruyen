@@ -5,7 +5,8 @@ import type { PublicService } from '../services/publicService.js';
 
 const storiesQuerySchema = z.object({
   q: z.string().trim().max(200).optional(),
-  genre: z.string().trim().max(120).optional(),
+  genre: z.string().trim().max(500).optional(),
+  genres: z.string().trim().max(500).optional(),
   status: z.enum(['ONGOING', 'COMPLETED']).optional(),
   featured: z
     .enum(['true', 'false'])

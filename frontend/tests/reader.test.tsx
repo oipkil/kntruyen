@@ -13,6 +13,7 @@ import {
 } from '../src/hooks/useReadingHistory';
 import { ThemeProvider } from '../src/hooks/useTheme';
 import ChapterReaderPage from '../src/pages/ChapterReaderPage';
+import SearchPage from '../src/pages/SearchPage';
 import StoryDetailPage from '../src/pages/StoryDetailPage';
 import { apiClient } from '../src/services/apiClient';
 import type {
@@ -507,6 +508,69 @@ describe('Reader Experience & Components', () => {
 
       expect(container.querySelector('.ad-banner')).toBeNull();
       expect(container.querySelector('.adsbox')).toBeNull();
+    });
+  });
+
+  describe('T39: SearchPage multi-genre filter', () => {
+    it('supports selecting multiple genres simultaneously and updates /stories query param', async () => {
+      const getSpy = vi.spyOn(apiClient, 'get').mockImplementation(async (path) => {
+        if (path === '/genres') {
+          return {
+            data: [
+              { id: 'g1', name: 'Action', slug: 'action' },
+              { id: 'g2', name: 'Romance', slug: 'romance' },
+              { id: 'g3', name: 'Comedy', slug: 'comedy' },
+            ],
+          };
+        }
+        if (path.startsWith('/stories')) {
+          return {
+            data: [],
+            meta: { page: 1, limit: 20, total: 0, totalPages: 1 },
+          };
+        }
+        if (path === '/config/public') {
+          return { data: BASE_PUBLIC_CONFIG };
+        }
+        throw new Error(`Unexpected GET ${path}`);
+      });
+
+      render(
+        <TestProviders initialEntries={['/search?genre=action']}>
+          <Routes>
+            <Route path="/search" element={<SearchPage />} />
+          </Routes>
+        </TestProviders>,
+      );
+
+      const actionBtn = await screen.findByRole('button', { name: 'Action' });
+      const romanceBtn = screen.getByRole('button', { name: 'Romance' });
+      expect(actionBtn).toHaveAttribute('aria-pressed', 'true');
+      expect(romanceBtn).toHaveAttribute('aria-pressed', 'false');
+
+      fireEvent.click(romanceBtn);
+
+      await waitFor(() => {
+        expect(getSpy).toHaveBeenCalledWith(
+          expect.stringMatching(/^\/stories\?.*genre=action(%2C|,)romance/),
+          { skipAuth: true },
+        );
+      });
+
+      expect(screen.getByRole('button', { name: 'Action' })).toHaveAttribute('aria-pressed', 'true');
+      expect(screen.getByRole('button', { name: 'Romance' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(screen.getByText('Đã chọn 2 — khớp tất cả')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Bỏ chọn' }));
+      await waitFor(() => {
+        expect(screen.getByRole('button', { name: 'Action' })).toHaveAttribute(
+          'aria-pressed',
+          'false',
+        );
+      });
     });
   });
 });
