@@ -46,3 +46,4 @@
 | T34 | Frontend Fix: Thêm `overscroll-behavior-y: none` và màu nền đồng bộ trên `html, body` để không bị hở khoảng đen khi kéo lên hết cỡ | `gemini-4-hydrogen-medium` | Wave 25 | `DONE` |
 | T35 | Frontend UI: Thiết kế thanh cuộn (scrollbar) mảnh, bo tròn và đồng bộ màu Light/Dark Obsidian-Violet | `gemini-4-hydrogen-medium` | Wave 26 | `DONE` |
 | T36 | Frontend Fix: Bỏ `lg:sticky lg:top-20` trên `<aside>` cột phải `HomePage.tsx` để hết lỗi giật khi cuộn lên xuống | `gemini-4-hydrogen-medium` | Wave 27 | `DONE` |
+| T37 | Frontend Polish: Đồng bộ nền Obsidian-Violet (`#181624`) cho toàn bộ trang phụ, `React.lazy` code-splitting cho `/admin/*`, và hiệu ứng chuyển tab mượt cho Popular Sidebar | `gemini-4-hydrogen-medium` | Wave 28 | `DONE` |

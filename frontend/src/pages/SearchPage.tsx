@@ -117,7 +117,7 @@ export default function SearchPage() {
 
   return (
     <div className="space-y-6">
-      <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5 dark:border-zinc-800 dark:bg-zinc-900">
+      <div className="space-y-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-xs sm:p-5 dark:border-purple-500/15 dark:bg-[#181624]">
         <div className="flex items-center gap-2">
           <Filter className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           <h1 className="font-display text-xl font-bold text-zinc-900 dark:text-white">
@@ -134,7 +134,7 @@ export default function SearchPage() {
               onChange={(e) => setKeywordInput(e.target.value)}
               placeholder="Nhập tên truyện, tác giả (có dấu hoặc không dấu)..."
               aria-label="Từ khoá tìm kiếm"
-              className="w-full rounded-xl border border-zinc-300 bg-zinc-50 py-2 pr-3 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:bg-zinc-900"
+              className="w-full rounded-xl border border-zinc-300 bg-zinc-50 py-2 pr-3 pl-9 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100 dark:focus:bg-[#181624]"
             />
           </div>
 
@@ -142,7 +142,7 @@ export default function SearchPage() {
             value={genre}
             onChange={(e) => updateParams({ genre: e.target.value, page: '1' })}
             aria-label="Lọc theo thể loại"
-            className="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+            className="rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100"
           >
             <option value="">Tất cả thể loại</option>
             {genres.map((item) => (
@@ -157,7 +157,7 @@ export default function SearchPage() {
               value={status}
               onChange={(e) => updateParams({ status: e.target.value, page: '1' })}
               aria-label="Lọc theo trạng thái"
-              className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+              className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100"
             >
               <option value="">Mọi trạng thái</option>
               <option value="ONGOING">Đang ra</option>
@@ -168,7 +168,7 @@ export default function SearchPage() {
               value={sort}
               onChange={(e) => updateParams({ sort: e.target.value, page: '1' })}
               aria-label="Sắp xếp"
-              className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100"
+              className="rounded-xl border border-zinc-300 bg-zinc-50 px-2.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100"
             >
               <option value="latest">Mới cập nhật</option>
               <option value="views">Xem nhiều</option>
@@ -190,12 +190,12 @@ export default function SearchPage() {
           {Array.from({ length: 10 }).map((_, idx) => (
             <div
               key={idx}
-              className="aspect-[3/4] animate-pulse rounded-xl bg-slate-200 dark:bg-slate-800"
+              className="aspect-[3/4] animate-pulse rounded-xl bg-slate-200 dark:bg-[#221F33]"
             />
           ))}
         </div>
       ) : stories.length === 0 ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 py-14 text-center dark:border-slate-700">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-slate-300 py-14 text-center dark:border-purple-500/20">
           <p className="text-sm font-medium text-slate-600 dark:text-slate-400">
             Không tìm thấy truyện nào khớp với tiêu chí của bạn.
           </p>
@@ -226,7 +226,7 @@ export default function SearchPage() {
                 type="button"
                 disabled={page <= 1}
                 onClick={() => updateParams({ page: String(page - 1) })}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-purple-500/20 dark:text-slate-200 dark:hover:bg-[#221F33]"
               >
                 Trang trước
               </button>
@@ -237,7 +237,7 @@ export default function SearchPage() {
                 type="button"
                 disabled={page >= meta.totalPages}
                 onClick={() => updateParams({ page: String(page + 1) })}
-                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40 dark:border-purple-500/20 dark:text-slate-200 dark:hover:bg-[#221F33]"
               >
                 Trang sau
               </button>

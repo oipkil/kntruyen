@@ -191,7 +191,7 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
 
   return (
     <div className="mx-auto max-w-md py-8">
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-purple-500/15 dark:bg-[#181624]">
         <div className="mb-6 flex flex-col items-center text-center">
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
             <BookOpen className="h-6 w-6" />
@@ -204,7 +204,7 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
           </p>
         </div>
 
-        <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="mb-5 grid grid-cols-2 rounded-xl bg-slate-100 p-1 dark:bg-[#221F33]">
           <button
             type="button"
             onClick={() => {
@@ -213,7 +213,7 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
             }}
             className={`rounded-lg py-2 text-xs font-semibold transition ${
               mode === 'login'
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-[#181624] dark:text-white'
                 : 'text-slate-600 dark:text-slate-400'
             }`}
           >
@@ -227,7 +227,7 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
             }}
             className={`rounded-lg py-2 text-xs font-semibold transition ${
               mode === 'register'
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-700 dark:text-white'
+                ? 'bg-white text-slate-900 shadow-sm dark:bg-[#181624] dark:text-white'
                 : 'text-slate-600 dark:text-slate-400'
             }`}
           >
@@ -251,7 +251,7 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ban@example.com"
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-slate-100"
             />
           </div>
 
@@ -270,7 +270,7 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Độc giả Webtoon"
-                className="w-full rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-100 dark:focus:bg-zinc-900"
+                className="w-full rounded-xl border border-zinc-300 bg-zinc-50 px-3 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-100 dark:focus:bg-[#181624]"
               />
             </div>
           )}
@@ -290,7 +290,7 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Từ 6 ký tự trở lên"
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              className="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:bg-white focus:outline-none dark:border-purple-500/20 dark:bg-[#221F33] dark:text-slate-100"
             />
             {mode === 'login' && (
               <div className="flex justify-end pt-0.5">
@@ -333,11 +333,11 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
         </form>
 
         <div className="my-5 flex items-center gap-3">
-          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          <div className="h-px flex-1 bg-slate-200 dark:bg-purple-500/15" />
           <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
             Hoặc
           </span>
-          <div className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
+          <div className="h-px flex-1 bg-slate-200 dark:bg-purple-500/15" />
         </div>
 
         <div className="space-y-2">
@@ -353,7 +353,7 @@ export default function AuthPage({ initialMode = 'login' }: AuthPageProps) {
                 type="button"
                 disabled
                 title="Quản trị viên chưa bật Google OAuth (VITE_GOOGLE_CLIENT_ID)"
-                className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-slate-300 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-400 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-500"
+                className="flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border border-slate-300 bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-400 dark:border-purple-500/15 dark:bg-[#221F33]/60 dark:text-slate-500"
               >
                 <span>Đăng nhập bằng Google</span>
               </button>

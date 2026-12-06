@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Layout from './components/Layout';
 import { AuthProvider } from './hooks/useAuth';
@@ -5,15 +6,6 @@ import { BookmarksProvider } from './hooks/useBookmarks';
 import { PublicConfigProvider } from './hooks/usePublicConfig';
 import { ReadingHistoryProvider } from './hooks/useReadingHistory';
 import { ThemeProvider } from './hooks/useTheme';
-import AdminChaptersPage from './pages/admin/AdminChaptersPage';
-import AdminCommentsPage from './pages/admin/AdminCommentsPage';
-import AdminDashboardPage from './pages/admin/AdminDashboardPage';
-import AdminGenresPage from './pages/admin/AdminGenresPage';
-import AdminLayout from './pages/admin/AdminLayout';
-import AdminMonetizationPage from './pages/admin/AdminMonetizationPage';
-import AdminReportsPage from './pages/admin/AdminReportsPage';
-import AdminStoriesPage from './pages/admin/AdminStoriesPage';
-import AdminUsersPage from './pages/admin/AdminUsersPage';
 import AuthPage from './pages/AuthPage';
 import ChapterReaderPage from './pages/ChapterReaderPage';
 import ForgotPasswordPage from './pages/ForgotPasswordPage';
@@ -25,9 +17,26 @@ import ResetPasswordPage from './pages/ResetPasswordPage';
 import SearchPage from './pages/SearchPage';
 import StoryDetailPage from './pages/StoryDetailPage';
 
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
+const AdminStoriesPage = lazy(() => import('./pages/admin/AdminStoriesPage'));
+const AdminChaptersPage = lazy(() => import('./pages/admin/AdminChaptersPage'));
+const AdminGenresPage = lazy(() => import('./pages/admin/AdminGenresPage'));
+const AdminMonetizationPage = lazy(() => import('./pages/admin/AdminMonetizationPage'));
+const AdminCommentsPage = lazy(() => import('./pages/admin/AdminCommentsPage'));
+const AdminReportsPage = lazy(() => import('./pages/admin/AdminReportsPage'));
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'));
+
 export function AppRoutes() {
   return (
-    <Routes>
+    <Suspense
+      fallback={
+        <div className="py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
+          Đang tải...
+        </div>
+      }
+    >
+      <Routes>
       <Route element={<Layout />}>
         <Route path="/" element={<HomePage />} />
         <Route path="/search" element={<SearchPage />} />
@@ -53,7 +62,8 @@ export function AppRoutes() {
         <Route path="*" element={<NotFoundPage />} />
       </Route>
       <Route path="/stories/:slug/chapters/:chapterNumber" element={<ChapterReaderPage />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }
 

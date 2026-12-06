@@ -67,7 +67,7 @@ export default function RankingPage() {
             className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
               activeTab === tab.key
                 ? 'bg-emerald-500 text-zinc-950'
-                : 'border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-800'
+                : 'border border-zinc-300 text-zinc-700 hover:bg-zinc-100 dark:border-purple-500/20 dark:text-zinc-200 dark:hover:bg-[#221F33]'
             }`}
           >
             {tab.label}
@@ -88,11 +88,11 @@ export default function RankingPage() {
       ) : isLoading ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, idx) => (
-            <div key={idx} className="h-16 animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+            <div key={idx} className="h-16 animate-pulse rounded-xl bg-zinc-200 dark:bg-[#221F33]" />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+        <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-purple-500/20 dark:text-zinc-400">
           Chưa có dữ liệu xếp hạng cho khoảng thời gian này.
         </div>
       ) : (
@@ -101,12 +101,12 @@ export default function RankingPage() {
             <li key={story.id}>
               <Link
                 to={`/stories/${story.slug}`}
-                className="group flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-3 shadow-xs transition hover:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900"
+                className="group flex items-center gap-4 rounded-xl border border-zinc-200 bg-white p-3 shadow-xs transition hover:border-emerald-500/50 dark:border-purple-500/15 dark:bg-[#181624]"
               >
                 <span className="w-8 text-center font-display text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">
                   {idx + 1}
                 </span>
-                <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
+                <div className="h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-[#221F33]">
                   {story.coverUrl && (
                     <img
                       src={story.coverUrl}

@@ -28,11 +28,13 @@ interface TopRankingSectionProps {
 export default function TopRankingSection({ variant = 'row' }: TopRankingSectionProps) {
   const [period, setPeriod] = useState<RankingPeriod>('week');
   const [items, setItems] = useState<RankedStoryDto[]>([]);
+  const [isFetching, setIsFetching] = useState<boolean>(false);
 
   useEffect(() => {
     let active = true;
     const effectivePeriod = variant === 'sidebar' ? period : 'week';
     const effectiveLimit = variant === 'sidebar' ? 8 : 5;
+    setIsFetching(true);
     apiClient
       .get<ApiResponse<RankedStoryDto[]>>(
         `/ranking?period=${effectivePeriod}&limit=${effectiveLimit}`,
@@ -43,6 +45,9 @@ export default function TopRankingSection({ variant = 'row' }: TopRankingSection
       })
       .catch(() => {
         // Khối phụ: lỗi thì ẩn
+      })
+      .finally(() => {
+        if (active) setIsFetching(false);
       });
     return () => {
       active = false;
@@ -106,7 +111,11 @@ export default function TopRankingSection({ variant = 'row' }: TopRankingSection
             Chưa có dữ liệu xếp hạng.
           </p>
         ) : (
-          <ol className="flex flex-col gap-2">
+          <ol
+            className={`flex flex-col gap-2 transition-opacity duration-200 ${
+              isFetching ? 'opacity-60' : 'opacity-100'
+            }`}
+          >
             {items.map((story, idx) => (
               <li key={story.id}>
                 <Link

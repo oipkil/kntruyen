@@ -41,3 +41,4 @@
 | T34 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Overscroll Fix: `overscroll-behavior-y: none` & matched `html/body` background, 44/44 tests pass |
 | T35 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Scrollbar Polish: Thanh cuộn 8px mảnh, bo tròn, đồng bộ Light/Dark Obsidian-Violet, 44/44 tests pass |
 | T36 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Scroll Jitter Fix: Bỏ `sticky` trên `<aside>` cột phải `HomePage.tsx`, 44/44 tests pass |
+| T37 | Gemini 4 Hydrogen | 1 | 99/100 | Đạt | Subpages Dark Sync + Admin `React.lazy` Code-Splitting (`529 kB -> 445.6 kB`) + Smooth Tab Fade, 44/44 tests pass |

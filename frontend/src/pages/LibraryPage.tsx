@@ -67,7 +67,7 @@ export default function LibraryPage() {
 
       {activeTab === 'history' ? (
         historyItems.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+          <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-purple-500/20 dark:text-zinc-400">
             <p>Bạn chưa có lịch sử đọc nào.</p>
             <Link
               to="/search"
@@ -88,7 +88,7 @@ export default function LibraryPage() {
                 >
                   <Link
                     to={`/stories/${item.story?.slug}`}
-                    className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800"
+                    className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-[#221F33]"
                   >
                     {item.story?.coverUrl ? (
                       <img
@@ -121,7 +121,7 @@ export default function LibraryPage() {
                       </span>
                     </div>
 
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-800">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-[#221F33]">
                       <div
                         className="h-full rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)] transition-all"
                         style={{ width: `${progress}%` }}
@@ -142,9 +142,9 @@ export default function LibraryPage() {
           </ul>
         )
       ) : isLoading && bookmarks.length === 0 ? (
-        <div className="h-24 animate-pulse rounded-xl bg-zinc-200 dark:bg-zinc-800" />
+        <div className="h-24 animate-pulse rounded-xl bg-zinc-200 dark:bg-[#221F33]" />
       ) : bookmarks.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+        <div className="rounded-2xl border border-dashed border-zinc-300 p-10 text-center text-sm text-zinc-500 dark:border-purple-500/20 dark:text-zinc-400">
           <p>Tủ truyện của bạn đang trống.</p>
           <Link
             to="/search"
@@ -161,9 +161,9 @@ export default function LibraryPage() {
               <li key={item.storyId}>
                 <Link
                   to={`/stories/${item.story.slug}`}
-                  className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-2.5 shadow-xs transition hover:border-emerald-500/50 dark:border-zinc-800 dark:bg-zinc-900"
+                  className="group flex items-center gap-3 rounded-xl border border-zinc-200 bg-white p-2.5 shadow-xs transition hover:border-emerald-500/50 dark:border-purple-500/15 dark:bg-[#181624]"
                 >
-                  <div className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-zinc-800">
+                  <div className="h-20 w-14 shrink-0 overflow-hidden rounded-lg bg-zinc-200 dark:bg-[#221F33]">
                     {item.story.coverUrl ? (
                       <img
                         src={item.story.coverUrl}
