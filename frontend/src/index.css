@@ -7,10 +7,18 @@
     font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif;
     scroll-behavior: smooth;
     color-scheme: light;
+    overscroll-behavior-y: none;
+    background-color: #f8fafc;
   }
 
   html.dark {
     color-scheme: dark;
+    background-color: #0F0E17;
+  }
+
+  body {
+    margin: 0;
+    overscroll-behavior-y: none;
   }
 
   h1,
