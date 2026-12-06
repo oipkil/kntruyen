@@ -39,3 +39,4 @@
 | T32 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Alignment Fix: Căn thẳng hàng lượt xem & trạng thái `Đang ra` trong card Mới cập nhật, 44/44 tests pass |
 | T33 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | StoryCard Clean Stats: Bỏ khung đen thô, đặt lượt xem/rating gọn trên gradient đáy ảnh, 44/44 tests pass |
 | T34 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Overscroll Fix: `overscroll-behavior-y: none` & matched `html/body` background, 44/44 tests pass |
+| T35 | Gemini 4 Hydrogen | 1 | 98/100 | Đạt | Scrollbar Polish: Thanh cuộn 8px mảnh, bo tròn, đồng bộ Light/Dark Obsidian-Violet, 44/44 tests pass |

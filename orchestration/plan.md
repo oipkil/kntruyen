@@ -44,3 +44,4 @@
 | T32 | Frontend Fix: Căn thẳng hàng tuyệt đối icon/số lượt xem và chữ `Đang ra` / `Hoàn thành` trong card Mới cập nhật | `gemini-4-hydrogen-medium` | Wave 23 | `DONE` |
 | T33 | Frontend Fix: Bỏ khung đen thô ở góc dưới `StoryCard`, đặt lượt xem & sao đánh giá gọn lên nền gradient đáy ảnh | `gemini-4-hydrogen-medium` | Wave 24 | `DONE` |
 | T34 | Frontend Fix: Thêm `overscroll-behavior-y: none` và màu nền đồng bộ trên `html, body` để không bị hở khoảng đen khi kéo lên hết cỡ | `gemini-4-hydrogen-medium` | Wave 25 | `DONE` |
+| T35 | Frontend UI: Thiết kế thanh cuộn (scrollbar) mảnh, bo tròn và đồng bộ màu Light/Dark Obsidian-Violet | `gemini-4-hydrogen-medium` | Wave 26 | `DONE` |
