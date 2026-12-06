@@ -72,12 +72,12 @@ export default function Header() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tìm truyện, tác giả (hỗ trợ không dấu)..."
               aria-label="Tìm truyện"
-              className="w-full rounded-full border border-zinc-200 bg-zinc-100/80 py-1.5 pr-10 pl-4 text-sm text-zinc-900 placeholder:text-zinc-400 transition focus:border-emerald-500 focus:bg-white focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:focus:border-emerald-500 dark:focus:bg-zinc-900"
+              className="w-full rounded-full border border-zinc-200 bg-zinc-100/80 py-1.5 pr-10 pl-4 text-sm text-zinc-900 placeholder:text-slate-500 transition focus:border-emerald-500 focus:bg-white focus-visible:ring-2 focus-visible:ring-emerald-500/70 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400 dark:focus:border-emerald-500 dark:focus:bg-zinc-900"
             />
             <button
               type="submit"
               aria-label="Tìm kiếm"
-              className="absolute inset-y-0 right-0 flex items-center pr-3.5 pl-2 text-zinc-500 hover:text-emerald-600 dark:text-zinc-400 dark:hover:text-emerald-400"
+              className="absolute inset-y-0 right-0 flex items-center pr-3.5 pl-2 text-slate-600 hover:text-emerald-600 dark:text-zinc-300 dark:hover:text-emerald-400"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -154,7 +154,7 @@ export default function Header() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Tìm truyện, tác giả..."
               aria-label="Tìm truyện trên di động"
-              className="min-h-[44px] w-full rounded-full border border-zinc-200 bg-zinc-100 px-3.5 py-2 text-sm text-zinc-900 focus:border-emerald-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+              className="min-h-[44px] w-full rounded-full border border-zinc-200 bg-zinc-100 px-3.5 py-2 text-sm text-zinc-900 placeholder:text-slate-500 focus:border-emerald-500 focus-visible:ring-2 focus-visible:ring-emerald-500/70 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100 dark:placeholder:text-zinc-400"
             />
             <button
               type="submit"

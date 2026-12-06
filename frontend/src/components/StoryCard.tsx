@@ -37,7 +37,7 @@ export default function StoryCard({ story }: StoryCardProps) {
             className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-zinc-400 dark:text-zinc-600">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-slate-600 dark:text-zinc-300">
             <BookOpen className="h-8 w-8" />
             <span className="text-xs">Chưa có bìa</span>
           </div>
@@ -60,7 +60,7 @@ export default function StoryCard({ story }: StoryCardProps) {
           </div>
         )}
 
-        <div className="absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-medium text-zinc-100 backdrop-blur-sm">
+        <div className="absolute right-2 bottom-2 inline-flex items-center gap-1.5 rounded-md bg-black/75 px-2 py-0.5 text-[11px] font-medium tabular-nums text-zinc-100 backdrop-blur-sm">
           <span className="inline-flex items-center gap-1">
             <Eye className="h-3 w-3 text-emerald-400" />
             <span>{formatViews(story.totalViews)}</span>
@@ -90,7 +90,7 @@ export default function StoryCard({ story }: StoryCardProps) {
             {story.title}
           </Link>
           {story.genres.length > 0 && (
-            <p className="line-clamp-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+            <p className="line-clamp-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
               {story.genres
                 .slice(0, 2)
                 .map((g) => g.name)
@@ -104,13 +104,13 @@ export default function StoryCard({ story }: StoryCardProps) {
             to={`/stories/${story.slug}/chapters/${latestChapter.chapterNumber}`}
             className="inline-flex min-h-[40px] items-center justify-between rounded-lg border border-slate-200/80 bg-slate-50 px-3 py-2 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/60 hover:bg-emerald-500/10 hover:text-emerald-700 dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-200 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
           >
-            <span>Chương {latestChapter.chapterNumber}</span>
+            <span className="tabular-nums">Chương {latestChapter.chapterNumber}</span>
             <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 uppercase dark:text-emerald-400">
               Mới
             </span>
           </Link>
         ) : (
-          <span className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-200/60 bg-slate-50 px-3 py-2 text-xs text-zinc-400 dark:border-purple-500/15 dark:bg-[#221F33]/60 dark:text-zinc-500">
+          <span className="inline-flex min-h-[40px] items-center rounded-lg border border-slate-200/60 bg-slate-50 px-3 py-2 text-xs text-slate-600 dark:border-purple-500/15 dark:bg-[#221F33]/60 dark:text-zinc-300">
             Đang cập nhật
           </span>
         )}

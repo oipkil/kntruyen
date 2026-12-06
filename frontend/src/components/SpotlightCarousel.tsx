@@ -151,6 +151,16 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
     setFailedImages((prev) => ({ ...prev, [storyId]: true }));
   };
 
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLElement>) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goPrev();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goNext();
+    }
+  };
+
   if (count === 0) {
     return (
       <section
@@ -191,6 +201,9 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
   return (
     <section
       aria-label="Tiêu điểm Webtoon"
+      aria-roledescription="carousel"
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
       className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-[#0F0E17] px-3 py-4 text-white shadow-xl sm:px-6 sm:py-6 dark:border-purple-500/20"
@@ -335,7 +348,7 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
                 {isCenter && (
                   <div className="absolute top-2.5 left-2.5 z-10">
                     {hasRating ? (
-                      <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 text-xs font-bold text-amber-300 backdrop-blur-sm">
+                      <span className="inline-flex items-center gap-1 rounded-md bg-black/75 px-2 py-0.5 text-xs font-bold tabular-nums text-amber-300 backdrop-blur-sm">
                         <span>★</span>
                         <span>{Number(story.ratingAvg ?? 0).toFixed(1)}</span>
                       </span>
@@ -362,7 +375,7 @@ export default function SpotlightCarousel({ stories }: SpotlightCarouselProps) {
                       {story.title}
                     </p>
                     {(latestChapter || genresText) && (
-                      <p className="line-clamp-1 text-[11px] font-medium text-zinc-300">
+                      <p className="line-clamp-1 text-[11px] font-medium tabular-nums text-zinc-300">
                         {[
                           latestChapter ? `Chương ${latestChapter.chapterNumber}` : null,
                           genresText || null,

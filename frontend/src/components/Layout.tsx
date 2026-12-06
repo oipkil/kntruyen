@@ -12,11 +12,20 @@ const MOBILE_NAV_ITEMS = [
 export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-zinc-900 transition-colors dark:bg-[#0F0E17] dark:text-zinc-100">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-emerald-500 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-zinc-950 focus:shadow-lg"
+      >
+        Bỏ qua điều hướng, tới nội dung chính
+      </a>
       <Header />
-      <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-12">
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 sm:px-8 sm:py-8 lg:px-12"
+      >
         <Outlet />
       </main>
-      <footer className="border-t border-slate-200/80 bg-white/70 pt-6 pb-20 text-center text-xs text-zinc-500 md:pb-5 dark:border-purple-500/15 dark:bg-[#0F0E17] dark:text-zinc-400">
+      <footer className="border-t border-slate-200/80 bg-white/70 pt-6 pb-20 text-center text-xs text-slate-600 md:pb-5 dark:border-purple-500/15 dark:bg-[#0F0E17] dark:text-zinc-300">
         <div className="mx-auto flex max-w-[1400px] flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-8 lg:px-12">
           <span className="font-display font-bold text-zinc-800 dark:text-emerald-400">
             KNTruyen

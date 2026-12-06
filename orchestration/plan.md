@@ -39,3 +39,4 @@
 | T27 | Frontend Spotlight Backdrop: Làm nền ảnh mờ của truyện đang chọn hiện rõ hơn giống lúc đầu | `gemini-4-hydrogen-medium` | Wave 18 | `DONE` |
 | T28 | Frontend Spotlight Swipe: Bỏ 2 nút trái/phải, nâng cấp lướt cảm ứng & kéo mượt theo ngón tay/chuột trong `SpotlightCarousel` | `gemini-4-hydrogen-medium` | Wave 19 | `DONE` |
 | T29 | Frontend Spotlight Transition: Chuyển cảnh Coverflow đồng nhất (giữ stable `key={story.id}` để slide + scale + crossfade mượt mà) | `gemini-4-hydrogen-medium` | Wave 20 | `DONE` |
+| T30 | UI/UX Pro Max Polish: Áp dụng checklist của `ui-ux-pro-max-skill` (Skip-link, `prefers-reduced-motion`, `focus-visible` ring, contrast >= 4.5:1, `tabular-nums`, keyboard arrows cho Spotlight) | `gemini-4-hydrogen-medium` | Wave 21 | `DONE` |

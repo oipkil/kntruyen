@@ -156,7 +156,7 @@ export default function HomePage() {
                       <p className="truncate font-display text-sm font-bold text-zinc-900 group-hover:text-emerald-600 dark:text-zinc-100 dark:group-hover:text-emerald-400">
                         {item.story?.title ?? 'Truyện đang đọc'}
                       </p>
-                      <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+                      <div className="flex items-center justify-between text-xs tabular-nums text-slate-600 dark:text-zinc-300">
                         <span>Chương {item.lastChapterNumber}</span>
                         <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                           {Math.round(item.scrollPercent)}%
@@ -276,7 +276,7 @@ export default function HomePage() {
                   </Link>
                 </div>
                 {latestStories.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-zinc-500 dark:border-purple-500/25 dark:text-zinc-400">
+                  <div className="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-sm text-slate-600 dark:border-purple-500/25 dark:text-zinc-300">
                     Chưa có truyện nào được đăng tải.
                   </div>
                 ) : (
@@ -317,7 +317,7 @@ export default function HomePage() {
                                 {story.title}
                               </Link>
                               {story.genres.length > 0 && (
-                                <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+                                <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-slate-600 dark:text-zinc-300">
                                   {story.genres
                                     .slice(0, 2)
                                     .map((g) => g.name)
@@ -334,7 +334,7 @@ export default function HomePage() {
                                     to={`/stories/${story.slug}/chapters/${chapter.chapterNumber}`}
                                     className="inline-flex min-h-[34px] items-center justify-between gap-2 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-zinc-800 transition hover:border-emerald-500/60 hover:bg-emerald-500/10 hover:text-emerald-700 dark:border-purple-500/20 dark:bg-[#221F33] dark:text-zinc-200 dark:hover:border-emerald-500/60 dark:hover:bg-emerald-500/10 dark:hover:text-emerald-300"
                                   >
-                                    <span className="truncate">Chương {chapter.chapterNumber}</span>
+                                    <span className="truncate tabular-nums">Chương {chapter.chapterNumber}</span>
                                     {idx === 0 && (
                                       <span className="shrink-0 rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-bold text-emerald-600 uppercase dark:text-emerald-400">
                                         Mới
@@ -343,7 +343,7 @@ export default function HomePage() {
                                   </Link>
                                 ))
                               ) : (
-                                <span className="inline-flex min-h-[34px] items-center rounded-lg border border-slate-200/60 bg-slate-50 px-2.5 py-1 text-xs text-zinc-400 dark:border-purple-500/15 dark:bg-[#221F33]/60 dark:text-zinc-500">
+                                <span className="inline-flex min-h-[34px] items-center rounded-lg border border-slate-200/60 bg-slate-50 px-2.5 py-1 text-xs text-slate-600 dark:border-purple-500/15 dark:bg-[#221F33]/60 dark:text-zinc-300">
                                   Đang cập nhật
                                 </span>
                               )}
@@ -409,7 +409,7 @@ export default function HomePage() {
                     >
                       {editorPickStory.title}
                     </Link>
-                    <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500 dark:text-zinc-400">
+                    <p className="mt-0.5 line-clamp-1 text-xs text-slate-600 dark:text-zinc-300">
                       {editorPickStory.author
                         ? `Tác giả: ${editorPickStory.author}`
                         : editorPickStory.altTitle || 'Truyện chọn lọc đáng đọc'}
