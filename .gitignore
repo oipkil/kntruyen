@@ -7,3 +7,5 @@ dist/
 coverage/
 backend/uploads/
 
+__pycache__/
+*.pyc
